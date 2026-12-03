@@ -7,7 +7,7 @@
 - **创建**：`gh issue create --title "..." --body "..."`。多行正文用 heredoc。
 - **查看**：`gh issue view <编号> --json number,title,body,labels,comments`。
 - **列表**：`gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'`，按需加 `--label`、`--state`。
-- **建子议题**：`gh issue create --parent <父编号> ...`，或事后再挂：`gh issue edit <父编号> --add-sub-issue <子编号>`（`gh` 2.94+）。旧版：`gh api --method POST repos/<owner>/<repo>/issues/<父编号>/sub_issues -F sub_issue_id=<子数据库 id>`，其中子数据库 id 取 `gh api repos/<owner>/<repo>/issues/<编号> --jq .id`，不是 `#编号`，也不是 `node_id`。仓库未启用子议题时，在子议题正文顶部写 `属于 #<父编号>`。
+- **建子议题**：`gh issue create --parent <父编号> ...`，或事后再挂：`gh issue edit <父编号> --add-sub-issue <子编号>`（`gh` 2.94+）。旧版：`gh api --method POST repos/<owner>/<repo>/issues/<父编号>/sub_issues -F sub_issue_id=<子议题数据库 id>`，其中子议题数据库 id 取 `gh api repos/<owner>/<repo>/issues/<编号> --jq .id`，不是 `#编号`，也不是 `node_id`。仓库未启用子议题时，在子议题正文顶部写 `属于 #<父编号>`。
 - **阻塞依赖**：用 GitHub 原生 issue 依赖，这是界面上可见的正规表示。加边：`gh issue create --blocked-by <n>,<n> ...` 或 `gh issue edit <子编号> --add-blocked-by <阻塞者编号>`（`gh` 2.94+）。旧版：`gh api --method POST repos/<owner>/<repo>/issues/<子编号>/dependencies/blocked_by -F issue_id=<阻塞者数据库 id>`，数据库 id 同样由 `gh api repos/<owner>/<repo>/issues/<编号> --jq .id` 取得。依赖功能不可用时，回退为子议题正文顶部的 `阻塞于： #<n>, #<n>`。所有阻塞者关闭，议题才算可开工。
 - **统计未关闭的阻塞者**：`gh api repos/<owner>/<repo>/issues/<编号> --jq .issue_dependencies_summary.blocked_by`，返回 0 即可开工。`gh issue view <编号> --json blockedBy` 会带上已关闭的阻塞者，用 `--jq '[.blockedBy.nodes[] | select(.state == "OPEN")] | length'` 过滤。
 - **评论**：`gh issue comment <编号> --body "..."`。

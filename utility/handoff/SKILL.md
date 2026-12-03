@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 ## 产物与位置
 
-写到系统临时目录：优先 `$TMPDIR`，无则 `/tmp`，Windows 用 `%TEMP%`，文件名 `<tmpdir>/handoff-<YYYYMMDD-HHMMSS>-<简短主题>.md`。成品落在仓库之外。有传入参数时，按参数指明的下个会话焦点裁剪内容。
+写到系统临时目录：优先 `$TMPDIR`，无则 `/tmp`，Windows 用 `%TEMP%`，文件名 `<tmpdir>/handoff-<YYYYMMDD-HHMMSS>-<短横线主题>.md`（主题用短横线连接、不含 `/`）。成品落在仓库之外。有传入参数时，按参数指明的下个会话焦点裁剪内容。
 
 ## 固定四节
 

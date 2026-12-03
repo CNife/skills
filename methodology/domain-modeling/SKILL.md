@@ -1,6 +1,6 @@
 ---
 name: domain-modeling
-description: 厘清或统一项目业务术语、读写 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载。
+description: 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载。
 ---
 
 # 领域建模

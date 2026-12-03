@@ -14,7 +14,7 @@
 
 单上下文（多数仓库）：
 
-```
+```text
 /
 ├── GLOSSARY.md
 ├── docs/adr/
@@ -25,7 +25,7 @@
 
 多上下文（根目录存在 `GLOSSARY-MAP.md`）：
 
-```
+```text
 /
 ├── GLOSSARY-MAP.md
 ├── docs/adr/                          ← 系统级决定

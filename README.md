@@ -64,7 +64,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 |-------|------|
 | [codebase-design](./methodology/codebase-design) | 设计或重构模块接口、划分代码接缝、扫描代码库深化机会或评估模块可测性与 AI 可导航性时加载 |
 | [delete-comments](./methodology/delete-comments) | 清零第一方源码注释：四类归类，决策迁 ADR，借口开 issue，并用注释预算棘轮防止回潮 |
-| [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、读写 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载 |
+| [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载 |
 | [skill-design](./methodology/skill-design) | 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么 |
 
 ## 开发

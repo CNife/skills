@@ -36,10 +36,6 @@ disable-model-invocation: true
    - `LICENSE`：仅在访谈里选定时写入选定类型全文。
 3. 初始提交：`初始化工作区`。
 
-### 守卫
-
-阶段一的目标必须不存在或为空。已有 `.git` 直接转阶段二；已存在且非空则按「入口分流」处理：另换空路径，或经用户确认后原地 `git init -b main` 再转阶段二。
-
 ### 完成标准
 
 工作区干净、当前在 `main`、上述文件非空（未选 LICENSE 时该文件不存在）、已有初始提交。
@@ -60,9 +56,9 @@ disable-model-invocation: true
 
 按探测结果给出推荐值，用户一句话即可接受；只在真正分叉处补一句解释，探测已定的直接采用。
 
-**Issue 跟踪器**：GitHub 远端推荐 GitHub Issues（`gh`）；GitLab 远端推荐 GitLab Issues（`glab`）；无远端推荐本地 Markdown（`.scratch/`）。用户也可指定其他跟踪器，此时一并问明是否纳入 git。
+**Issue 跟踪器**：GitHub 远端推荐 GitHub Issues（`gh`）；GitLab 远端推荐 GitLab Issues（`glab`）；无远端推荐本地 Markdown（`.scratch/`）。选本地 Markdown 或其他本地目录型跟踪器时，一并问明是否纳入 git（不纳入则加入 `.gitignore`）。用户也可指定其他跟踪器（如 Linear、Jira）。
 
-选定 GitHub/GitLab 但仓库没有对应远端：先要仓库 URL，`git init`（若需要）并 `git remote add origin <url>`，用 `gh repo view` / `glab repo view` 核验能从本目录看到该项目，再继续。
+选定 GitHub/GitLab 但仓库没有对应远端：先要仓库 URL，无 `origin` 时 `git remote add origin <url>`，已有其他 `origin` 时先确认改名或 `git remote set-url origin <url>`，再用 `gh repo view` / `glab repo view` 核验能从本目录看到该项目，再继续。
 
 **领域文档布局**：默认单上下文（`GLOSSARY.md` + `docs/adr/`），不额外打扰。只有探测到 monorepo 信号，才问是否改用多上下文 `GLOSSARY-MAP.md`。
 
@@ -70,18 +66,17 @@ disable-model-invocation: true
 
 ### 写入
 
-只读取被选中跟踪器对应的那一份模板，加上 `references/domain.md`：
+按选定的跟踪器写入 `docs/agents/issue-tracker.md`，并读取 `references/domain.md` 写入 `docs/agents/domain.md`：
 
-- `references/issue-tracker-github.md`、`references/issue-tracker-gitlab.md`、`references/issue-tracker-local.md` 三者取其一。
-- 内容写入 `docs/agents/issue-tracker.md`。
-- `references/domain.md` 写入 `docs/agents/domain.md`。
+- GitHub / GitLab / 本地 Markdown：只读取对应的那一份模板（`references/issue-tracker-github.md`、`references/issue-tracker-gitlab.md`、`references/issue-tracker-local.md` 三者取其一）写入 `docs/agents/issue-tracker.md`。本地目录型跟踪器选了不纳入 git 时，同时把对应目录（默认 `.scratch/`）追加到 `.gitignore`。
+- 其他跟踪器：按选定工具直接编写 `docs/agents/issue-tracker.md`，写明创建/查看/列表/评论/关闭约定，以及「技能要求『发布到 issue 跟踪器』时」「技能要求『取回相关工单』时」两节。
 
 `docs/agents/` 下只写这两份文件。
 
 ### 更新指引
 
-- `CLAUDE.md` 存在就改它；否则改 `AGENTS.md`；两者都无时问建哪一个，只建一个。
-- 已有 `## 工程技能配置` 或旧版 `## Agent skills` 区块就原地替换，保留区块外的全部内容；没有就追加到文件末尾。
+- 若 `CLAUDE.md` 或 `AGENTS.md` 之一已含 `## 工程技能配置` 或旧版 `## Agent skills` 区块，改那一份；若都不含，仅存在其一时改那一份，两者共存时优先改真正承载规则的主文件（跳过仅含 `@AGENTS.md` 等引用指针的文件；分不出主次就问用户）；两者都无时问建哪一个，只建一个。
+- 目标文件已有 `## 工程技能配置` 或旧版 `## Agent skills` 区块就原地替换，保留区块外的全部内容；没有就追加到文件末尾。
 
 区块内容：
 
