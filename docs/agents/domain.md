@@ -1,18 +1,18 @@
-# Domain Docs
+# 领域文档
 
-How the engineering skills should consume this repo's domain documentation when exploring the codebase.
+探索代码库时如何消费本仓库的领域文档。
 
-## Before exploring, read these
+## 探索前读这些
 
-- **`GLOSSARY.md`** at the repo root, or
-- **`GLOSSARY-MAP.md`** at the repo root if it exists — it points at one `GLOSSARY.md` per context. Read each one relevant to the topic.
-- **`docs/adr/`** — read ADRs that touch the area you're about to work in.
+- 根目录的 `GLOSSARY.md`。
+- 若根目录存在 `GLOSSARY-MAP.md`，改读它：它指向每个上下文的 `GLOSSARY.md`，按主题读取相关的那几份。
+- `docs/adr/` 中与即将改动的区域相关的 ADR；多上下文仓库还要看 `src/<上下文>/docs/adr/` 里的上下文级决定。
 
-If any of these files don't exist, **proceed silently**. Don't flag their absence; don't suggest creating them upfront. The `/domain-modeling` skill (reached via `/grill-with-docs` and `/improve-codebase-architecture`) creates them lazily when terms or decisions actually get resolved.
+这些文件缺失时静默跳过：不报告缺失，也不提前建空文件。`domain-modeling` 技能会在术语或决定真正定下来时按需创建它们。
 
-## File structure
+## 文件结构
 
-Single-context repo (most repos):
+单上下文（多数仓库）：
 
 ```text
 /
@@ -23,14 +23,29 @@ Single-context repo (most repos):
 └── src/
 ```
 
-## Use the glossary's vocabulary
+多上下文（根目录存在 `GLOSSARY-MAP.md`）：
 
-When your output names a domain concept (in an issue title, a refactor proposal, a hypothesis, a test name), use the term as defined in `GLOSSARY.md`. Don't drift to synonyms the glossary explicitly avoids.
+```text
+/
+├── GLOSSARY-MAP.md
+├── docs/adr/                          ← 系统级决定
+└── src/
+    ├── ordering/
+    │   ├── GLOSSARY.md
+    │   └── docs/adr/                  ← 上下文级决定
+    └── billing/
+        ├── GLOSSARY.md
+        └── docs/adr/
+```
 
-If the concept you need isn't in the glossary yet, that's a signal — either you're inventing language the project doesn't use (reconsider) or there's a real gap (note it for `/domain-modeling`).
+## 沿用词表
 
-## Flag ADR conflicts
+输出里出现领域概念时（issue 标题、重构提案、假设、测试名），用 `GLOSSARY.md` 定义的那个词，不换成词表明确回避的同义词。
 
-If your output contradicts an existing ADR, surface it explicitly rather than silently overriding:
+需要的概念不在词表里，是一个信号：要么在造项目不用的词（重新考虑），要么确实有缺口（记下来，交给 `domain-modeling`）。
 
-> _Contradicts ADR-0007 (event-sourced orders) — but worth reopening because…_
+## 显式声明 ADR 冲突
+
+输出与已有 ADR 相矛盾时，明确指出来，而不是悄悄覆盖：
+
+> 与 ADR-0007（事件溯源订单）冲突，但值得重新打开，因为……

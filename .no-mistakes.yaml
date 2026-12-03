@@ -17,6 +17,6 @@ test:
 document:
   instructions: |
     README.md 拥有目录结构与安装方式；AGENTS.md 拥有修改技能、存档与按需参考的约定。
-    docs/agents/ 描述 Python 脚本、issue、triage、wayfinder、domain 等工作流。
+    docs/agents/ 描述 Python 脚本、GitHub issue 跟踪与领域文档等工作流。
     技能正文各自在 <category>/<name>/SKILL.md，一个技能只维护一份源码。
     全部文档用中文书写。

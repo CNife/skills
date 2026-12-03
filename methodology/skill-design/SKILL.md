@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 判断顺序：agent 缺什么，决定技能类型；技能类型，决定正文该有什么。
 
-怎么把正文写得让 agent 读得懂，看 `writing-for-agents`（创建或编辑技能时自动加载）。本技能只定类型和正文重点，不重复它的规则。
+动笔写正文、写 frontmatter `description` 指针、拆分 `references/` 或做发版前剪枝时，读 `references/写作原则.md`。本技能只定类型和正文重点，不重复它的规则。
 
 ## 三类技能
 

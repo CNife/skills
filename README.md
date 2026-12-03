@@ -9,17 +9,19 @@ knowledge/           个人知识系统
 └── daily-recap/       今日会话聚合成日报，写入 Obsidian 工作日志/日记
 
 utility/               通用工具（与代理无关）
+├── handoff/             跨窗口接力：把当前会话压缩成临时交接文档，供新会话继续
 ├── local-github/        ~/github 参考库：克隆、同步与本地路径查询
 ├── models-dev-query/    AI 模型规格查询
-├── new-workspace/       新建本地工作区：问明目标与位置，搭好 Git、README/AGENTS、工程技能配置并验收
 ├── plain-speak/         重讲一遍：把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇
-├── treehouse/           Git worktree 池管理
+├── setup-repo/          仓库搭建：新建本地工作区并配好工程技能文档，已有仓库只补配置
 ├── tern-guide/          Tern 终端：pane/block 编排、配置与文档导航
+├── treehouse/           Git worktree 池管理
 └── yadm/                个人 dotfiles 管理
 
 methodology/         方法论（组合并强化 agent 工作方式的技能）
+├── codebase-design/     设计深模块：接口、接缝与端到端验证
 ├── delete-comments/     清零第一方源码注释：四类归类、决策迁 ADR、借口开 issue、预算棘轮防回潮
-├── grill-for-unknowns/  用拷问的方式对齐未知
+├── domain-modeling/     领域建模：统一术语、懒建 GLOSSARY 与 ADR
 └── skill-design/        写或改技能：判 agent 缺什么，定每类技能的正文重点
 
 .archive/            不再维护的历史技能
@@ -47,21 +49,23 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 
 | Skill | 描述 |
 |-------|------|
+| [handoff](./utility/handoff) | 将当前会话压缩成临时交接文档写入系统临时目录，供新窗口接力继续 |
 | [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename） |
 | [models-dev-query](./utility/models-dev-query) | 查询 models.dev 数据库 - 模型规格、定价、上下文限制、提供商 API 端点 |
-| [new-workspace](./utility/new-workspace) | 新建本地工作区：问明目标与位置，搭好 Git、README/AGENTS、工程技能配置并验收 |
 | [plain-speak](./utility/plain-speak) | 对话中 Agent 冒出自造黑话、或用户表示没看懂时调用——把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇 |
-| [treehouse](./utility/treehouse) | 教 Agent 使用 Treehouse CLI 获取、租用和归还 worktree |
+| [setup-repo](./utility/setup-repo) | 新建本地工作区并配好工程技能文档；已有仓库则只补配置 |
 | [tern-guide](./utility/tern-guide) | 教 Agent 操作 Tern 终端：pane/block/host 编排、把命令开在可见窗格、配置与按需查文档 |
+| [treehouse](./utility/treehouse) | 教 Agent 使用 Treehouse CLI 获取、租用和归还 worktree |
 | [yadm](./utility/yadm) | 按个人约定管理 yadm dotfiles、alternates、transcrypt 与 bootstrap，并直接提交推送 main |
 
 ### methodology/
 
 | Skill | 描述 |
 |-------|------|
+| [codebase-design](./methodology/codebase-design) | 设计或重构模块接口、划分代码接缝、扫描代码库深化机会或评估模块可测性与 AI 可导航性时加载 |
 | [delete-comments](./methodology/delete-comments) | 清零第一方源码注释：四类归类，决策迁 ADR，借口开 issue，并用注释预算棘轮防止回潮 |
-| [grill-for-unknowns](./methodology/grill-for-unknowns) | 用户主动调用的 `grill-with-docs` 强化版：核对领土，用四类未知事项探索战争迷雾，并按需调用 `prototype` 或 `research` |
-| [skill-design](./methodology/skill-design) | 写或改技能：按 agent 缺什么判类型，按每类重点定正文该写什么；写作规范交给 writing-for-agents |
+| [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载 |
+| [skill-design](./methodology/skill-design) | 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么 |
 
 ## 开发
 

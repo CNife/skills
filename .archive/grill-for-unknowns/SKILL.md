@@ -2,6 +2,8 @@
 name: grill-for-unknowns
 description: 用拷问的方式对齐未知。
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 用拷问的方式对齐未知
