@@ -22,7 +22,8 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── codebase-design/     设计深模块：接口、接缝与端到端验证
 ├── delete-comments/     清零第一方源码注释：四类归类、决策迁 ADR、借口开 issue、预算棘轮防回潮
 ├── domain-modeling/     领域建模：统一术语、懒建 GLOSSARY 与 ADR
-└── skill-design/        写或改技能：判 agent 缺什么，定每类技能的正文重点
+├── skill-design/        写或改技能：判 agent 缺什么，定每类技能的正文重点
+└── writing-for-agents/  写或改技能、AGENTS.md / CLAUDE.md 与 agent 文档：指针、负载、层级、完成标准与剪枝
 
 .archive/            不再维护的历史技能
 ```
@@ -66,6 +67,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [delete-comments](./methodology/delete-comments) | 清零第一方源码注释：四类归类，决策迁 ADR，借口开 issue，并用注释预算棘轮防止回潮 |
 | [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载 |
 | [skill-design](./methodology/skill-design) | 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么 |
+| [writing-for-agents](./methodology/writing-for-agents) | 写或改技能、AGENTS.md / CLAUDE.md 与 agent 按需参考文档：用指针、负载、信息层级、完成标准与剪枝纪律让 agent 每次走同一条路 |
 
 ## 开发
 
