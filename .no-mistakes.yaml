@@ -20,3 +20,6 @@ document:
     docs/agents/ 描述 Python 脚本、GitHub issue 跟踪与领域文档等工作流。
     技能正文各自在 <category>/<name>/SKILL.md，一个技能只维护一份源码。
     全部文档用中文书写。
+
+review:
+  max_fix_rounds: 2
