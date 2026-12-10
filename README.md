@@ -9,6 +9,7 @@ knowledge/           个人知识系统
 └── daily-recap/       今日会话聚合成日报，写入 Obsidian 工作日志/日记
 
 utility/               通用工具（与代理无关）
+├── discuss-with-plannotator/ 用 plannotator 逐轮审阅并迭代方案，直到用户批准
 ├── handoff/             跨窗口接力：把当前会话压缩成临时交接文档，供新会话继续
 ├── local-github/        ~/github 参考库：克隆、同步与本地路径查询
 ├── models-dev-query/    AI 模型规格查询
@@ -60,6 +61,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 
 | Skill | 描述 |
 |-------|------|
+| [discuss-with-plannotator](./utility/discuss-with-plannotator) | 让 Agent 用 plannotator 与用户讨论问题、迭代方案直到通过 |
 | [handoff](./utility/handoff) | 将当前会话压缩成临时交接文档写入系统临时目录，供新窗口接力继续 |
 | [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename） |
 | [models-dev-query](./utility/models-dev-query) | 查询 models.dev 数据库 - 模型规格、定价、上下文限制、提供商 API 端点 |
