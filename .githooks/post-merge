@@ -3,13 +3,41 @@ current=$(git symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
 [ -n "$current" ] || exit 0
 default=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed 's|^origin/||')
 [ -n "$default" ] || default=main
-git remote get-url origin >/dev/null 2>&1 && git fetch --prune --quiet origin 2>/dev/null
+refreshed=" "
+for remote in $(git remote); do
+    if git fetch --prune --quiet "$remote" >/dev/null 2>&1; then
+        refreshed="$refreshed$remote "
+    fi
+done
 target="origin/$default"
 git rev-parse --verify -q "$target" >/dev/null 2>&1 || exit 0
+case "$refreshed" in
+    *" origin "*) ;;
+    *) exit 0 ;;
+esac
 checked_out=$(git worktree list --porcelain | sed -n 's/^branch refs\/heads\///p')
 
-patch_id() {
-    git patch-id --stable 2>/dev/null | awk '{print $1}'
+changes_hash() {
+    local lines
+    lines=$(LC_ALL=C awk '
+        /^diff --git / { in_hunk = 0; next }
+        /^@@/ { in_hunk = 1; next }
+        in_hunk && /^[+-]/ { print }
+    ' | LC_ALL=C sort)
+    [ -n "$lines" ] || return 0
+    printf '%s\n' "$lines" | git hash-object --stdin
+}
+
+commit_changes() {
+    local hash
+    hash=$(git show --no-color --no-ext-diff --pretty=format: "$1" 2>/dev/null | changes_hash)
+    printf '%s\n' "$hash"
+}
+
+diff_changes() {
+    local hash
+    hash=$(git diff --no-color --no-ext-diff "$1" "$2" 2>/dev/null | changes_hash)
+    printf '%s\n' "$hash"
 }
 
 drop_branch() {
@@ -27,33 +55,45 @@ $checked_out
 $branch
 "*) continue ;;
     esac
-    track=$(git for-each-ref --format='%(upstream:track)' "refs/heads/$branch")
-    [ "$track" = "[gone]" ] || continue
+    [ "$(git for-each-ref --format='%(upstream:track)' "refs/heads/$branch")" = "[gone]" ] || continue
+    remote=$(git for-each-ref --format='%(upstream:remotename)' "refs/heads/$branch")
+    case "$refreshed" in
+        *" $remote "*) ;;
+        *) continue ;;
+    esac
     if git merge-base --is-ancestor "$branch" "$target"; then
         drop_branch "$branch"
         continue
     fi
-    merges=$(git rev-list --merges "$target..$branch" 2>/dev/null)
-    if [ -n "$merges" ]; then
-        continue
-    fi
+    [ -z "$(git rev-list --merges "$target..$branch" 2>/dev/null)" ] || continue
     base=$(git merge-base "$branch" "$target" 2>/dev/null) || continue
     [ -n "$base" ] || continue
+    branch_changes=$(diff_changes "$base" "$branch")
+    [ -n "$branch_changes" ] || continue
+    target_changes=$(
+        for commit in $(git rev-list --no-merges "$base..$target"); do
+            commit_changes "$commit"
+        done
+    )
     equivalents=$(git cherry "$target" "$branch" 2>/dev/null)
     [ -n "$equivalents" ] || continue
     case "$equivalents" in
         *"+"*) ;;
         *)
-            drop_branch "$branch"
-            continue
+            merged=1
+            for commit in $(git rev-list --no-merges "$base..$branch"); do
+                hash=$(commit_changes "$commit")
+                if [ -z "$hash" ] || ! printf '%s\n' "$target_changes" | grep -Fxq "$hash"; then
+                    merged=0
+                    break
+                fi
+            done
+            if [ "$merged" = 1 ]; then
+                drop_branch "$branch"
+                continue
+            fi
             ;;
     esac
-    branch_patch=$(git diff "$base" "$branch" | patch_id)
-    [ -n "$branch_patch" ] || continue
-    for commit in $(git rev-list --no-merges "$base..$target"); do
-        [ "$(git show --pretty=format: "$commit" | patch_id)" = "$branch_patch" ] || continue
-        drop_branch "$branch"
-        break
-    done
+    printf '%s\n' "$target_changes" | grep -Fxq "$branch_changes" && drop_branch "$branch"
 done
 exit 0
