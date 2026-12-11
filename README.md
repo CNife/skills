@@ -36,6 +36,8 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── why/                         从提交与 PR 记录回答设计取舍，引用作者原话
 └── writing-for-agents/          写或改技能、AGENTS.md / CLAUDE.md 与 agent 文档：指针、负载、层级、完成标准与剪枝
 
+.githooks/           本地 Git 钩子：合并后清理已合并分支，安装与判定见 AGENTS.md
+
 .archive/            不再维护的历史技能
 ```
 
@@ -100,7 +102,7 @@ pre-commit install               # 安装 git hooks
 pre-commit run --all-files       # 跑一遍全部检查
 ```
 
-检查项见 `.pre-commit-config.yaml`，ruff 规则与取舍理由见 `.ruff.toml`；`.archive/` 是冻结的历史技能，不参与检查。
+检查项见 `.pre-commit-config.yaml`，ruff 规则与取舍理由见 `.ruff.toml`；`.archive/` 是冻结的历史技能，不参与检查。合并后清理本地分支的 `post-merge` 钩子不由 pre-commit 安装，安装方式见 AGENTS.md「本地钩子」。
 
 ## License
 

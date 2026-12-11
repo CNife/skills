@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+current=$(git symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
+[ -n "$current" ] || exit 0
+checked_out=$(git worktree list --porcelain | sed -n 's/^branch refs\/heads\///p')
+declare -A refreshed=()
+declare -A defaults=()
+for branch in $(git for-each-ref --format='%(refname:short)' refs/heads/); do
+    case "$branch" in
+        "$current" | main | master | develop) continue ;;
+    esac
+    case "
+$checked_out
+" in
+        *"
+$branch
+"*) continue ;;
+    esac
+    upstream=$(git for-each-ref --format='%(upstream)' "refs/heads/$branch")
+    remote=$(git for-each-ref --format='%(upstream:remotename)' "refs/heads/$branch")
+    remote_ref=$(git for-each-ref --format='%(upstream:remoteref)' "refs/heads/$branch")
+    case "$upstream" in
+        "refs/remotes/$remote/"*) ;;
+        *) continue ;;
+    esac
+    case "$remote_ref" in
+        "refs/heads/"*) ;;
+        *) continue ;;
+    esac
+    remote_branch=${remote_ref#refs/heads/}
+    git remote | grep -Fxq "$remote" || continue
+    if [ -z "${refreshed[$remote]:-}" ]; then
+        default=$(git ls-remote --symref "$remote" HEAD 2>/dev/null |
+            sed -n 's|^ref: refs/heads/\([^[:space:]]*\)[[:space:]]*HEAD$|\1|p' | head -n 1)
+        if [ -n "$default" ] &&
+            git fetch --prune --quiet "$remote" 2>/dev/null &&
+            git fetch --quiet "$remote" "+refs/heads/$default:refs/remotes/$remote/$default" 2>/dev/null; then
+            refreshed[$remote]=ok
+            defaults[$remote]=$default
+        else
+            refreshed[$remote]=failed
+        fi
+    fi
+    [ "${refreshed[$remote]}" = ok ] || continue
+    default=${defaults[$remote]}
+    [ "$branch" != "$default" ] || continue
+    target="refs/remotes/$remote/$default"
+    git rev-parse --verify -q "$target" >/dev/null 2>&1 || continue
+    git rev-parse --verify -q "$upstream" >/dev/null 2>&1 && continue
+    remote_refs=$(git ls-remote --heads "$remote" "refs/heads/$remote_branch" 2>/dev/null) || continue
+    [ -z "$remote_refs" ] || continue
+    if git merge-base --is-ancestor "$branch" "$target"; then
+        git branch -D "$branch" >/dev/null 2>&1 && echo "post-merge: 已删除已合并的本地分支 $branch"
+        continue
+    fi
+    merged_tree=$(git merge-tree --write-tree "$target" "$branch" 2>/dev/null) || continue
+    merged_tree=${merged_tree%%$'\n'*}
+    target_tree=$(git rev-parse -q --verify "$target^{tree}") || continue
+    [ "$merged_tree" = "$target_tree" ] || continue
+    git branch -D "$branch" >/dev/null 2>&1 && echo "post-merge: 已删除已合并的本地分支 $branch"
+done
+exit 0
