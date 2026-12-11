@@ -2,7 +2,7 @@
 current=$(git symbolic-ref --short -q HEAD 2>/dev/null) || exit 0
 [ -n "$current" ] || exit 0
 checked_out=$(git worktree list --porcelain | sed -n 's/^branch refs\/heads\///p')
-declare -A fetched=()
+declare -A refreshed=()
 for branch in $(git for-each-ref --format='%(refname:short)' refs/heads/); do
     case "$branch" in
         "$current" | main | master | develop) continue ;;
@@ -14,24 +14,33 @@ $checked_out
 $branch
 "*) continue ;;
     esac
-    upstream=$(git for-each-ref --format='%(upstream:short)' "refs/heads/$branch")
+    upstream=$(git for-each-ref --format='%(upstream)' "refs/heads/$branch")
+    remote=$(git for-each-ref --format='%(upstream:remotename)' "refs/heads/$branch")
     case "$upstream" in
-        */*) ;;
+        "refs/remotes/$remote/"*) ;;
         *) continue ;;
     esac
-    remote=${upstream%%/*}
-    remote_branch=${upstream#*/}
     git remote | grep -Fxq "$remote" || continue
-    default=$(git symbolic-ref --short "refs/remotes/$remote/HEAD" 2>/dev/null | sed "s|^$remote/||")
-    [ -n "$default" ] || continue
+    remote_branch=${upstream#"refs/remotes/$remote/"}
+    default_ref=$(git symbolic-ref -q "refs/remotes/$remote/HEAD" 2>/dev/null) || continue
+    case "$default_ref" in
+        "refs/remotes/$remote/"*) ;;
+        *) continue ;;
+    esac
+    default=${default_ref#"refs/remotes/$remote/"}
     [ "$branch" != "$default" ] || continue
-    target="$remote/$default"
-    if [ -z "${fetched[$remote]:-}" ]; then
-        git fetch --prune --quiet "$remote" 2>/dev/null
-        fetched[$remote]=1
+    target="refs/remotes/$remote/$default"
+    if [ -z "${refreshed[$remote]:-}" ]; then
+        if git fetch --prune --quiet "$remote" 2>/dev/null &&
+            git fetch --quiet "$remote" "+refs/heads/$default:refs/remotes/$remote/$default" 2>/dev/null; then
+            refreshed[$remote]=ok
+        else
+            refreshed[$remote]=failed
+        fi
     fi
+    [ "${refreshed[$remote]}" = ok ] || continue
     git rev-parse --verify -q "$target" >/dev/null 2>&1 || continue
-    git rev-parse --verify -q "refs/remotes/$upstream" >/dev/null 2>&1 && continue
+    git rev-parse --verify -q "$upstream" >/dev/null 2>&1 && continue
     remote_refs=$(git ls-remote --heads "$remote" "refs/heads/$remote_branch" 2>/dev/null) || continue
     [ -z "$remote_refs" ] || continue
     if git merge-base --is-ancestor "$branch" "$target"; then
