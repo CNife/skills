@@ -7,6 +7,15 @@ git remote get-url origin >/dev/null 2>&1 && git fetch --prune --quiet origin 2>
 target="origin/$default"
 git rev-parse --verify -q "$target" >/dev/null 2>&1 || exit 0
 checked_out=$(git worktree list --porcelain | sed -n 's/^branch refs\/heads\///p')
+
+patch_id() {
+    git patch-id --stable 2>/dev/null | awk '{print $1}'
+}
+
+drop_branch() {
+    git branch -D "$1" >/dev/null 2>&1 && echo "post-merge: 已删除已合并的本地分支 $1"
+}
+
 for branch in $(git for-each-ref --format='%(refname:short)' refs/heads/); do
     case "$branch" in
         "$current" | "$default" | main | master | develop) continue ;;
@@ -21,14 +30,30 @@ $branch
     track=$(git for-each-ref --format='%(upstream:track)' "refs/heads/$branch")
     [ "$track" = "[gone]" ] || continue
     if git merge-base --is-ancestor "$branch" "$target"; then
-        git branch -d "$branch" >/dev/null 2>&1 && echo "post-merge: 已删除已合并的本地分支 $branch"
-    else
-        equivalents=$(git cherry "$target" "$branch" 2>/dev/null)
-        [ -n "$equivalents" ] || continue
-        case "$equivalents" in
-            *"+"*) continue ;;
-        esac
-        git branch -D "$branch" >/dev/null 2>&1 && echo "post-merge: 已删除已合并的本地分支 $branch"
+        drop_branch "$branch"
+        continue
     fi
+    merges=$(git rev-list --merges "$target..$branch" 2>/dev/null)
+    if [ -n "$merges" ]; then
+        continue
+    fi
+    base=$(git merge-base "$branch" "$target" 2>/dev/null) || continue
+    [ -n "$base" ] || continue
+    equivalents=$(git cherry "$target" "$branch" 2>/dev/null)
+    [ -n "$equivalents" ] || continue
+    case "$equivalents" in
+        *"+"*) ;;
+        *)
+            drop_branch "$branch"
+            continue
+            ;;
+    esac
+    branch_patch=$(git diff "$base" "$branch" | patch_id)
+    [ -n "$branch_patch" ] || continue
+    for commit in $(git rev-list --no-merges "$base..$target"); do
+        [ "$(git show --pretty=format: "$commit" | patch_id)" = "$branch_patch" ] || continue
+        drop_branch "$branch"
+        break
+    done
 done
 exit 0
