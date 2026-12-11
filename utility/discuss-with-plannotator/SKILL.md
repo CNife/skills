@@ -10,7 +10,7 @@ disable-model-invocation: true
 
 ## 起草与打开
 
-1. 把方案写入系统临时目录（`$TMPDIR` 或 `/tmp`），默认采用自包含 HTML，除非用户另行指定格式。
+1. 把方案写入系统临时目录（`$TMPDIR` 或 `/tmp`），默认采用自包含 HTML（用 CSS 变量配合 `prefers-color-scheme` 适配亮/暗主题，不写死背景与文字色），除非用户另行指定格式。
 2. 用 `plannotator annotate <文件路径> --gate --json` 启动（必须带 `--gate` 才会显示 Approve 按钮）。
 3. 检测到本机有可用 Tailscale 网络时，设 `PLANNOTATOR_REMOTE=1 PLANNOTATOR_PORT=<空闲端口> PLANNOTATOR_URL_HOST=auto` 启动，并只把 Tailscale 直连地址发给用户（不要发终端同时印出的 `share.plannotator.ai` 链接，它没有回传通道）。不用 `--tailscale`：它依赖 `tailscale serve` 权限与严格的 WhoIs owner / allowlist 校验，在 tagged 设备上容易被拒或 403。
 
