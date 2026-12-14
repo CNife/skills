@@ -11,7 +11,7 @@ knowledge/           个人知识系统
 utility/               通用工具（与代理无关）
 ├── discuss-with-plannotator/ 用 plannotator 逐轮审阅并迭代方案，直到用户批准
 ├── handoff/             跨窗口接力：把当前会话压缩成临时交接文档，供新会话继续
-├── local-github/        ~/github 参考库：克隆、同步与本地路径查询
+├── local-github/        ~/github 参考库：克隆、同步、本地路径查询与按使用记录清理
 ├── models-dev-query/    AI 模型规格查询
 ├── plain-speak/         重讲一遍：把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇
 ├── setup-repo/          仓库搭建：新建本地工作区并配好工程技能文档，已有仓库只补配置
@@ -65,7 +65,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 |-------|------|
 | [discuss-with-plannotator](./utility/discuss-with-plannotator) | 让 Agent 用 plannotator 与用户讨论问题、迭代方案直到通过 |
 | [handoff](./utility/handoff) | 将当前会话压缩成临时交接文档写入系统临时目录，供新窗口接力继续 |
-| [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename） |
+| [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename / prune，含按会话记录清理长期未用副本） |
 | [models-dev-query](./utility/models-dev-query) | 查询 models.dev 数据库 - 模型规格、定价、上下文限制、提供商 API 端点 |
 | [plain-speak](./utility/plain-speak) | 对话中 Agent 冒出自造黑话、或用户表示没看懂时调用——把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇 |
 | [setup-repo](./utility/setup-repo) | 新建本地工作区并配好工程技能文档；已有仓库则只补配置 |
