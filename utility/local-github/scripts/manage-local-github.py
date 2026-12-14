@@ -501,7 +501,13 @@ SPEC_URL_RE = re.compile(
     re.IGNORECASE,
 )
 QUERY_SCRIPT = """const rows = sessions({ limit: 5 });
-return rows.map((row) => ({ id: row.id, invoking: row.is_invoking === true }));
+const invokingSessionId = overview().current.session_id;
+return rows.map((row) => {
+  const invoking = row.is_invoking === true;
+  let sessionId = row.invoking_session_id;
+  if (sessionId == null && invoking) sessionId = invokingSessionId;
+  return { invoking, invoking_session_id: sessionId };
+});
 """
 
 
@@ -683,6 +689,11 @@ def is_cleanup(cmd: str) -> bool:
     return bool(CLEANUP_RE.search(cmd) or TRASH_RE.search(cmd))
 
 
+def strip_cleanup_segments(text: str) -> str:
+    segments = re.split(r"[;\n|&]+", text.replace("\\\n", " "))
+    return "\n".join(segment for segment in segments if segment.strip() and not is_cleanup(segment))
+
+
 def cleanup_path(path: str) -> bool:
     return bool(CLEANUP_RE.search(path) or TRASH_RE.search(path) or MANAGE_RE.search(path))
 
@@ -794,7 +805,9 @@ def protection_reasons(d: Path) -> list[str]:
                 reasons.append("无法统计领先提交")
             elif ahead.isdigit() and int(ahead) > 0:
                 reasons.append(f"本地提交领先上游 {ahead} 个")
-    rc, status, _ = run(["git", "-C", str(d), "status", "--porcelain", "--untracked-files=normal"])
+    rc, status, _ = run(
+        ["git", "--no-optional-locks", "-C", str(d), "status", "--porcelain", "--untracked-files=normal"]
+    )
     if rc != 0:
         reasons.append("无法读取工作区状态")
     else:
@@ -849,8 +862,8 @@ def check_tables(conn: sqlite3.Connection) -> None:
 def pick_invoking(rows: list[object]) -> str | None:
     for row in rows:
         if isinstance(row, dict) and row.get("invoking") is True:
-            session_id = row.get("id")
-            if isinstance(session_id, str):
+            session_id = row.get("invoking_session_id")
+            if isinstance(session_id, str) and session_id:
                 return session_id
     return None
 
@@ -912,7 +925,28 @@ def collect_activity(
             for repo in repos_under(project_path, repos):
                 add_hit(hits, repo, seen, SIGNAL_SESSION)
 
-    cwd_sql = f"""SELECT m.cwd, m.timestamp FROM messages m
+    cleanup_messages: set[str] = set()
+    cleanup_sql = f"""SELECT tc.message_uuid, tc.file_path, tc.input_json FROM tool_calls tc
+WHERE tc.session_id IN ({window_sql})
+  AND (tc.input_json LIKE '%manage-local-github.py%' OR tc.input_json LIKE '%trash%'
+       OR tc.file_path LIKE '%manage-local-github.py%' OR tc.file_path LIKE '%trash%')"""
+    cleanup_params: list[object] = [cutoff_iso]
+    if invoking:
+        cleanup_sql += " AND tc.session_id != ?"
+        cleanup_params.append(invoking)
+    for message_uuid, file_path, raw_input in conn.execute(cleanup_sql, cleanup_params):
+        if message_uuid is None:
+            continue
+        cleanup_cmd = command_text(raw_input) if raw_input is not None else None
+        invocations = manage_invocations(cleanup_cmd) if cleanup_cmd is not None else []
+        if any(subcommand in ACTIVE_SUBCOMMANDS for subcommand, _ in invocations):
+            continue
+        if file_path is not None and cleanup_path(file_path):
+            cleanup_messages.add(message_uuid)
+        elif cleanup_cmd is not None and is_cleanup(cleanup_cmd):
+            cleanup_messages.add(message_uuid)
+
+    cwd_sql = f"""SELECT m.uuid, m.cwd, m.timestamp, m.text FROM messages m
 WHERE m.session_id IN ({window_sql})
   AND (m.timestamp IS NULL OR m.timestamp >= ?)
   AND m.cwd IS NOT NULL
@@ -921,7 +955,11 @@ WHERE m.session_id IN ({window_sql})
     if invoking:
         cwd_sql += " AND m.session_id != ?"
         cwd_params.append(invoking)
-    for cwd, timestamp in conn.execute(cwd_sql, cwd_params):
+    for message_uuid, cwd, timestamp, text in conn.execute(cwd_sql, cwd_params):
+        if message_uuid in cleanup_messages:
+            continue
+        if text is not None and is_cleanup(text):
+            continue
         for repo in repos_under(cwd, repos):
             add_hit(hits, repo, timestamp, SIGNAL_CWD)
 
@@ -937,35 +975,34 @@ WHERE m.session_id IN ({window_sql})
         text_sql += " AND m.session_id != ?"
         text_params.append(invoking)
     for text, timestamp in conn.execute(text_sql, text_params):
-        if is_cleanup(text):
+        cleaned_text = strip_cleanup_segments(text)
+        if not cleaned_text.strip():
             continue
-        matched = match_path_repos(text, repos)
-        if len(matched) >= 6 and not ACTIVE_TEXT_RE.search(text):
+        matched = match_path_repos(cleaned_text, repos)
+        if len(matched) >= 6 and not ACTIVE_TEXT_RE.search(cleaned_text):
             continue
         for repo in matched:
             add_hit(hits, repo, timestamp, SIGNAL_TEXT)
 
-    file_sql = f"""SELECT tc.file_path, tc.input_json, m.timestamp FROM tool_calls tc
+    file_ranges = [(pattern, pattern + "\x7f") for pattern in root_pats]
+    file_range_sql = " OR ".join("(tc.file_path >= ? AND tc.file_path < ?)" for _ in file_ranges)
+    file_sql = f"""SELECT tc.message_uuid, tc.file_path, m.timestamp FROM tool_calls tc INDEXED BY idx_tc_file
 LEFT JOIN messages m ON m.uuid = tc.message_uuid
 WHERE tc.session_id IN ({window_sql})
   AND (m.timestamp IS NULL OR m.timestamp >= ?)
-  AND tc.file_path IS NOT NULL"""
-    file_params: list[object] = [cutoff_iso, cutoff_iso]
+  AND ({file_range_sql})"""
+    file_params: list[object] = [cutoff_iso, cutoff_iso, *[value for pair in file_ranges for value in pair]]
     if invoking:
         file_sql += " AND tc.session_id != ?"
         file_params.append(invoking)
-    for file_path, raw_input, timestamp in conn.execute(file_sql, file_params):
-        if cleanup_path(file_path):
+    for message_uuid, file_path, timestamp in conn.execute(file_sql, file_params):
+        if message_uuid in cleanup_messages or cleanup_path(file_path):
             continue
-        if raw_input is not None:
-            file_cmd = command_text(raw_input)
-            if file_cmd is not None and is_cleanup(file_cmd):
-                continue
         for repo in repos_under(file_path, repos):
             add_hit(hits, repo, timestamp, SIGNAL_FILE)
 
     input_pats = [*root_pats, "manage-local-github.py"]
-    input_sql = f"""SELECT tc.input_json, m.timestamp FROM tool_calls tc
+    input_sql = f"""SELECT tc.message_uuid, tc.input_json, m.timestamp FROM tool_calls tc
 LEFT JOIN messages m ON m.uuid = tc.message_uuid
 WHERE tc.session_id IN ({window_sql})
   AND (m.timestamp IS NULL OR m.timestamp >= ?)
@@ -980,10 +1017,16 @@ WHERE tc.session_id IN ({window_sql})
         cmd = command_text(raw)
         spec_repos: set[Repo] = set()
         active = False
+        path_source = raw.replace("\\/", "/")
         if cmd is not None:
             invocations = manage_invocations(cmd)
             active = any(subcommand in ACTIVE_SUBCOMMANDS for subcommand, _ in invocations)
-            if is_cleanup(cmd) or (not active and is_root_listing(cmd, root_refs, repo_refs)):
+            cleaned_cmd = strip_cleanup_segments(cmd)
+            if not cleaned_cmd.strip():
+                return
+            if is_cleanup(cmd):
+                path_source = cleaned_cmd
+            if not active and is_root_listing(cleaned_cmd, root_refs, repo_refs):
                 return
             if not active and any(subcommand in MAINTENANCE_SUBCOMMANDS for subcommand, _ in invocations):
                 return
@@ -994,7 +1037,7 @@ WHERE tc.session_id IN ({window_sql})
             for owner, repo_name in specs_from_invocations(invocations, cmd):
                 spec_repos.update(by_key.get(f"{owner.lower()}/{repo_name.lower()}", []))
                 spec_repos.update(by_key.get(f"{owner.lower()}@{repo_name.lower()}", []))
-        path_repos = match_path_repos(raw.replace("\\/", "/"), repos)
+        path_repos = match_path_repos(path_source, repos)
         if len(path_repos | spec_repos) >= 6 and not active:
             return
         for repo in path_repos:
@@ -1002,7 +1045,9 @@ WHERE tc.session_id IN ({window_sql})
         for repo in spec_repos:
             add_hit(hits, repo, timestamp, SIGNAL_CMD_REPO)
 
-    for raw, timestamp in conn.execute(input_sql, input_params):
+    for message_uuid, raw, timestamp in conn.execute(input_sql, input_params):
+        if message_uuid in cleanup_messages:
+            continue
         process_input(raw, timestamp)
 
     for repo in repos:

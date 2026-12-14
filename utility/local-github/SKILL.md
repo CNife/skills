@@ -40,7 +40,7 @@ stdout 只有本地绝对路径，直接拿去读；副本缺失时它自己克�
 
 ## 清理
 
-`prune` 判断副本最近 `--days N`（默认 30）天是否被使用：会话路径、消息工作目录、工具文件路径、命令里的本地路径或 `manage-local-github.py ensure/path/clone/unshallow` 参数、可见消息文本中的本地路径，任一命中即保留；窗口内新建副本（`.git/config` 或 `.git/HEAD`）也保留。批量列举、`sync`/`list`/`rename`/`prune`、历史 `trash-put` 记录，以及单条内容命中 6 个以上副本的记录不计入。
+`prune` 判断副本最近 `--days N`（默认 30）天是否被使用：会话路径、消息工作目录、工具文件路径、命令里的本地路径或 `manage-local-github.py ensure/path/clone/unshallow` 参数、可见消息文本中的本地路径，任一命中即保留；窗口内新建副本（`.git/config` 或 `.git/HEAD`）也保留。批量列举、`sync`/`list`/`rename`/`prune`、历史 `trash-put` 记录，以及单条内容命中 6 个以上副本的记录不计入；明确含 `ensure`/`clone`/`path`/`unshallow` 的主动操作命令不受 6 个副本上限约束。
 
 默认只干跑，列出待清理副本、受保护跳过项（脏、未跟踪文件、领先上游、无 origin、非 GitHub 仓库、分离 HEAD、当前分支无上游、额外本地分支、符号链接）与非 Git 条目。确认后加 `--apply`，逐个调用 `trash-put -- <路径>`；`--keep` 可反复指定始终保留的副本，`--no-refresh` 跳过索引增量刷新并提示库文件修改时间。obelisk 未安装、索引刷新失败或 `trash-put` 缺失时非零退出，不会静默使用陈旧索引或降级为 `rm`。
 
