@@ -941,9 +941,7 @@ WHERE tc.session_id IN ({window_sql})
         invocations = manage_invocations(cleanup_cmd) if cleanup_cmd is not None else []
         if any(subcommand in ACTIVE_SUBCOMMANDS for subcommand, _ in invocations):
             continue
-        if file_path is not None and cleanup_path(file_path):
-            cleanup_messages.add(message_uuid)
-        elif cleanup_cmd is not None and is_cleanup(cleanup_cmd):
+        if (file_path is not None and cleanup_path(file_path)) or (cleanup_cmd is not None and is_cleanup(cleanup_cmd)):
             cleanup_messages.add(message_uuid)
 
     cwd_sql = f"""SELECT m.uuid, m.cwd, m.timestamp, m.text FROM messages m
