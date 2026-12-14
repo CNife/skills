@@ -503,7 +503,6 @@ SPEC_URL_RE = re.compile(
 QUERY_SCRIPT = """const rows = sessions({ limit: 5 });
 return rows.map((row) => ({ id: row.id, invoking: row.is_invoking === true }));
 """
-SESSION_ENV_KEYS = ("PI_SESSION_ID", "OMP_BASH_SESSION", "CLAUDE_SESSION_ID", "ANTIGRAVITY_SESSION_ID")
 
 
 @dataclass(frozen=True)
@@ -684,6 +683,10 @@ def is_cleanup(cmd: str) -> bool:
     return bool(CLEANUP_RE.search(cmd) or TRASH_RE.search(cmd))
 
 
+def cleanup_path(path: str) -> bool:
+    return bool(CLEANUP_RE.search(path) or TRASH_RE.search(path) or MANAGE_RE.search(path))
+
+
 def is_root_listing(cmd: str, root_refs: list[str], repo_refs: list[str]) -> bool:
     if not LISTING_RE.search(cmd):
         return False
@@ -774,29 +777,39 @@ def protection_reasons(d: Path) -> list[str]:
         reasons.append("无 origin")
     elif parse_origin(out) is None:
         reasons.append("非 GitHub 仓库")
-    _, branch, _ = run(["git", "-C", str(d), "branch", "--show-current"])
+    rc, branch, _ = run(["git", "-C", str(d), "branch", "--show-current"])
     branch = branch.strip()
-    if not branch:
+    if rc != 0:
+        reasons.append("无法读取当前分支")
+    elif not branch:
         reasons.append("分离 HEAD")
     else:
         rc, _, _ = run(["git", "-C", str(d), "rev-parse", "--abbrev-ref", "@{upstream}"])
         if rc != 0:
             reasons.append("当前分支无上游")
         else:
-            _, ahead, _ = run(["git", "-C", str(d), "rev-list", "--count", "@{upstream}..HEAD"])
+            rc, ahead, _ = run(["git", "-C", str(d), "rev-list", "--count", "@{upstream}..HEAD"])
             ahead = ahead.strip()
-            if ahead.isdigit() and int(ahead) > 0:
+            if rc != 0:
+                reasons.append("无法统计领先提交")
+            elif ahead.isdigit() and int(ahead) > 0:
                 reasons.append(f"本地提交领先上游 {ahead} 个")
-    _, status, _ = run(["git", "-C", str(d), "status", "--porcelain"])
-    lines = status.splitlines()
-    if any(not line.startswith("??") for line in lines):
-        reasons.append("工作区脏")
-    if any(line.startswith("??") for line in lines):
-        reasons.append("有未跟踪文件")
-    _, branches, _ = run(["git", "-C", str(d), "for-each-ref", "--format=%(refname:short)", "refs/heads"])
-    local = [line for line in branches.splitlines() if line.strip()]
-    if len(local) > 1:
-        reasons.append(f"存在 {len(local) - 1} 个额外本地分支")
+    rc, status, _ = run(["git", "-C", str(d), "status", "--porcelain", "--untracked-files=normal"])
+    if rc != 0:
+        reasons.append("无法读取工作区状态")
+    else:
+        lines = status.splitlines()
+        if any(not line.startswith("??") for line in lines):
+            reasons.append("工作区脏")
+        if any(line.startswith("??") for line in lines):
+            reasons.append("有未跟踪文件")
+    rc, branches, _ = run(["git", "-C", str(d), "for-each-ref", "--format=%(refname:short)", "refs/heads"])
+    if rc != 0:
+        reasons.append("无法读取本地分支")
+    else:
+        local = [line for line in branches.splitlines() if line.strip()]
+        if len(local) > 1:
+            reasons.append(f"存在 {len(local) - 1} 个额外本地分支")
     return reasons
 
 
@@ -834,26 +847,11 @@ def check_tables(conn: sqlite3.Connection) -> None:
 
 
 def pick_invoking(rows: list[object]) -> str | None:
-    """优先用 obelisk 标记的 is_invoking；脚本生成的查询不在转录里时用会话环境变量兜底。"""
-    sessions = []
     for row in rows:
-        if isinstance(row, str):
-            sessions.append((row, True))
-        elif isinstance(row, dict):
+        if isinstance(row, dict) and row.get("invoking") is True:
             session_id = row.get("id")
             if isinstance(session_id, str):
-                sessions.append((session_id, row.get("invoking") is True))
-    for session_id, invoking in sessions:
-        if invoking:
-            return session_id
-    for key in SESSION_ENV_KEYS:
-        hint = os.environ.get(key)
-        if not hint:
-            continue
-        hint = hint.split("@", 1)[0]
-        matches = [session_id for session_id, _ in sessions if hint in session_id]
-        if len(matches) == 1:
-            return matches[0]
+                return session_id
     return None
 
 
@@ -939,13 +937,15 @@ WHERE m.session_id IN ({window_sql})
         text_sql += " AND m.session_id != ?"
         text_params.append(invoking)
     for text, timestamp in conn.execute(text_sql, text_params):
+        if is_cleanup(text):
+            continue
         matched = match_path_repos(text, repos)
         if len(matched) >= 6 and not ACTIVE_TEXT_RE.search(text):
             continue
         for repo in matched:
             add_hit(hits, repo, timestamp, SIGNAL_TEXT)
 
-    file_sql = f"""SELECT tc.file_path, m.timestamp FROM tool_calls tc
+    file_sql = f"""SELECT tc.file_path, tc.input_json, m.timestamp FROM tool_calls tc
 LEFT JOIN messages m ON m.uuid = tc.message_uuid
 WHERE tc.session_id IN ({window_sql})
   AND (m.timestamp IS NULL OR m.timestamp >= ?)
@@ -954,7 +954,13 @@ WHERE tc.session_id IN ({window_sql})
     if invoking:
         file_sql += " AND tc.session_id != ?"
         file_params.append(invoking)
-    for file_path, timestamp in conn.execute(file_sql, file_params):
+    for file_path, raw_input, timestamp in conn.execute(file_sql, file_params):
+        if cleanup_path(file_path):
+            continue
+        if raw_input is not None:
+            file_cmd = command_text(raw_input)
+            if file_cmd is not None and is_cleanup(file_cmd):
+                continue
         for repo in repos_under(file_path, repos):
             add_hit(hits, repo, timestamp, SIGNAL_FILE)
 
@@ -979,8 +985,12 @@ WHERE tc.session_id IN ({window_sql})
             active = any(subcommand in ACTIVE_SUBCOMMANDS for subcommand, _ in invocations)
             if is_cleanup(cmd) or (not active and is_root_listing(cmd, root_refs, repo_refs)):
                 return
-            if any(subcommand in MAINTENANCE_SUBCOMMANDS for subcommand, _ in invocations):
+            if not active and any(subcommand in MAINTENANCE_SUBCOMMANDS for subcommand, _ in invocations):
                 return
+            if any(subcommand == "unshallow" and "--all" in args for subcommand, args in invocations):
+                for repo in repos:
+                    if is_shallow(repo.path):
+                        add_hit(hits, repo, timestamp, SIGNAL_CMD_REPO)
             for owner, repo_name in specs_from_invocations(invocations, cmd):
                 spec_repos.update(by_key.get(f"{owner.lower()}/{repo_name.lower()}", []))
                 spec_repos.update(by_key.get(f"{owner.lower()}@{repo_name.lower()}", []))
@@ -1063,15 +1073,11 @@ def cmd_prune(
     if apply and not shutil.which("trash-put"):
         print(red("--apply 需要 trash-put，但当前 PATH 找不到；拒绝降级为 rm"), file=sys.stderr)
         return 1
-    if not ROOT.exists():
-        if as_json:
-            print(json.dumps({"root": str(ROOT), "candidates": [], "error": "参考库不存在"}, ensure_ascii=False))
-        else:
-            print(yellow(f"参考库不存在：{ROOT}"))
-        return 0
 
     conn: sqlite3.Connection | None = None
     try:
+        if not shutil.which("obelisk"):
+            raise PruneError("未安装 obelisk；无法读取或刷新索引")
         db = resolve_db_path()
         invoking: str | None = None
         if no_refresh:
@@ -1087,6 +1093,13 @@ def cmd_prune(
         db_mtime = format_db_mtime(db)
         if not refreshed and not as_json:
             print(yellow(f"未刷新索引：{db}（修改于 {db_mtime}）"))
+
+        if not ROOT.exists():
+            if as_json:
+                print(json.dumps({"root": str(ROOT), "candidates": [], "error": "参考库不存在"}, ensure_ascii=False))
+            else:
+                print(yellow(f"参考库不存在：{ROOT}"))
+            return 0
 
         now = datetime.now(UTC)
         cutoff = now - timedelta(days=days)
@@ -1104,29 +1117,28 @@ def cmd_prune(
         protected: list[tuple[Repo, list[str]]] = []
         candidates: list[Repo] = []
         for repo in repos:
-            if repo.path.is_symlink():
-                protected.append((repo, ["目录是符号链接"]))
-            elif repo.path in hits:
+            reasons = protection_reasons(repo.path)
+            if reasons:
+                protected.append((repo, reasons))
+            if repo.path in hits:
                 kept.append(repo)
             elif repo.path in forced:
                 manual.append(repo)
-            else:
-                reasons = protection_reasons(repo.path)
-                if reasons:
-                    protected.append((repo, reasons))
-                else:
-                    candidates.append(repo)
+            elif not reasons:
+                candidates.append(repo)
 
         candidate_sizes = {repo.path: path_size(repo.path) for repo in candidates}
-        freed = sum(candidate_sizes.values())
+        planned = sum(candidate_sizes.values())
         loose = [(entry, path_size(entry)) for entry in non_git_entries()]
 
         removed: list[dict[str, object]] = []
         failures = 0
+        freed = 0
         if apply:
             for repo in candidates:
                 proc = subprocess.run(["trash-put", "--", str(repo.path)], capture_output=True, text=True, check=False)
                 if proc.returncode == 0:
+                    freed += candidate_sizes[repo.path]
                     removed.append({"name": repo.name, "path": str(repo.path), "ok": True})
                 else:
                     failures += 1
@@ -1163,6 +1175,8 @@ def cmd_prune(
                 for entry, size in loose
             ],
             "kept": kept_rows,
+            "planned_bytes": planned,
+            "planned_human": human_size(planned),
             "freed_bytes": freed,
             "freed_human": human_size(freed),
         }
@@ -1223,7 +1237,7 @@ def cmd_prune(
                     if not item["ok"]:
                         print(red(f"失败 {item['name']}：{item['error']}"))
             else:
-                print(dim(f"预计释放 {human_size(freed)}；干跑未改动磁盘，加 --apply 用 trash-put 清理"))
+                print(dim(f"预计释放 {human_size(planned)}；干跑未改动磁盘，加 --apply 用 trash-put 清理"))
         return 1 if failures else 0
     except PruneError as exc:
         print(red(str(exc)), file=sys.stderr)
