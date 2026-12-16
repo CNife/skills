@@ -58,7 +58,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [discuss-with-plannotator](./utility/discuss-with-plannotator) | 用 plannotator 起草、批注并逐轮迭代方案直到通过 |
 | [handoff](./utility/handoff) | 将当前会话压缩成临时交接文档写入系统临时目录，供新窗口接力继续 |
 | [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename / prune，含按会话记录清理长期未用副本） |
-| [manage-apps](./utility/manage-apps) | 安装、卸载或彻底清理 Omarchy Linux / macOS 上的软件、CLI 与桌面应用：按系统包管理器优先、mise 统一管理、确认后再降级选源；卸载前全渠道溯源、列分级残留清单并经确认后安全清理 |
+| [manage-apps](./utility/manage-apps) | 安装、卸载、彻底清理或迁移 Omarchy Linux / macOS 上的 CLI 与桌面应用：系统包管理器与 mise 优先选源，卸载前全渠道溯源并经确认后清理残留 |
 | [models-dev-query](./utility/models-dev-query) | 查询 models.dev 数据库 - 模型规格、定价、上下文限制、提供商 API 端点 |
 | [plain-speak](./utility/plain-speak) | 对话中 Agent 冒出自造黑话、或用户表示没看懂时调用——把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇 |
 | [setup-repo](./utility/setup-repo) | 新建本地工作区并配好工程技能文档；已有仓库则只补配置 |

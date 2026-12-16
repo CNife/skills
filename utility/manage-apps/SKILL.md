@@ -1,55 +1,56 @@
 ---
 name: manage-apps
-description: 安装、卸载或彻底清理 Omarchy Linux / macOS 上的软件、CLI 与桌面应用时调用：按系统包管理器优先、mise 统一管理、确认后再降级选源；卸载前全渠道溯源、列分级残留清单并经确认后安全清理。
+description: 安装、卸载、彻底清理或迁移 Omarchy Linux / macOS 上的 CLI 与桌面应用时调用：系统包管理器与 mise 优先选源，卸载前全渠道溯源并经确认后清理残留。
 ---
 
 # 管理应用（Omarchy / macOS）
 
-动手前先识别当前平台并读取对应参考（单次运行只加载当前 OS 的参考文件）：
+动手前先识别当前平台并加载对应参考；其他系统先告知超出本技能范围并停止：
 
 - **Omarchy Linux**（存在 `/usr/share/omarchy` 或 `omarchy` 命令）→ [references/omarchy.md](references/omarchy.md)
 - **macOS**（`uname -s` 为 `Darwin`）→ [references/macos.md](references/macos.md)
 
-纠偏：安装时避免直接照抄 README 的 `curl | sh` 或跳过受管渠道裸装，始终现场查询渠道（不凭记忆猜包名）；卸载时按原渠道移除并盘点全部残留，未经确认绝不静默清空配置或数据。
-
 ## 安装流程
 
-1. **摸清现场**：识别 OS 并读对应参考；检查目标是否已存在（`which -a <bin>`、`mise ls`、平台包管理器、`/Applications`）。若已有副本或存在 `mise` `(missing)` 声明，先汇报现有来源与版本，由用户决定升级、保留还是迁移渠道，不制造同名阴影副本。
-2. **受管渠道安装（L1 → L2，直接执行）**：
-   - **L1 系统包管理器与策展安装器**：按平台参考优先查询系统策展安装器与原生包管理器。
-   - **L2 `mise` 统一包揽**：L1 无合适包、版本过旧或需跨机版本锁定时，用 `mise search <name>` 核实名称后执行 `mise use -g <tool>`，后端顺位：
-     1. 官方 registry / `aqua:`
-     2. 发行版后端：`github:<owner>/<repo>`、`gitlab:`、`forgejo:`、`http:`
-     3. 生态后端：`pypi:`、`npm:`、`go:`、`cargo:`（`cargo:` 默认启用 `cargo-binstall` 优先拉取预编译二进制；`npm:` 独立目录隔离，不随 Node 版本升级漂移）
-     - 若 `~/.config/mise/config.toml` 受 `yadm` 追踪，安装完成后仅提醒配置有变动，不自动提交 `yadm`。
-3. **降级确认门禁（L3–L5 与官方安装脚本，未获明确确认停止执行）**：L1 与 L2 均不适用时，先向用户说明跳过上层的具体原因及拟用方案，等明确批复后再按以下层级执行：
-   - **L3 独立语言工具链（例外层）**：仅当 `mise` 无法承接（如需要 `--from git+...`、`--with` 注入插件、`--features` 定制编译参数或交互式 postinstall）时采用：
-     - Python：`uv tool install`（禁止使用 `pip`）
-     - JS/TS：优先 `pnpm add -g` 或 `bun add -g`（独立全局目录，避开 `npm i -g` 绑定当前 `mise` Node 版本目录并在升级 Node 后丢失的问题）；仅无两者时用 `npm i -g`
-     - Go：`go install <module>@<rev>`
-     - Rust：`cargo install`（有 `cargo-binstall` 时优先）
-   - **L4 预编译安装包**：仅当 L1–L3 不可用且无法由 `mise` 的 `github:`/`http:` 后端收编时采用。单文件二进制落 `~/.local/bin`，整包落 `~/.local/opt/<app>` 并软链入口到 `~/.local/bin`；GUI 应用按平台参考落盘。上游仅提供 `curl | sh` 一键脚本时视为黑盒 L4：先下载审阅其写入路径与 shell rc 改动，汇报并获确认后再执行。
-   - **L5 源码自行编译（兜底）**：仅当前四层均不可用，或用户明确要求特定分支、补丁、编译选项时采用。源码统一拉到 `~/.local/src/<app>`（严禁在 `~/github` 只读参考库内编译或修改），产物安装到用户态 `~/.local/bin` 或 `~/.local/opt/<app>`。
-4. **验证与交付（完成标准）**：确认入口可用（CLI 校验 `command -v <bin>` 与 `--version`；GUI 核实 `.app` 或 `.desktop` 就位），汇报最终层级、渠道与版本；若发生降级，一句说明上层跳过原因；若改动受 `yadm` 追踪文件，附带提醒。
+选源顺位：`L1 系统策展/原生包 → L2 mise → L3 独立语言工具链 → L4 预编译包 → L5 源码编译`。
+
+1. **摸清现场**：查询 `which -a <bin>`、`mise ls` 及平台参考的「已装与溯源查询」。若已有副本或存在 `mise (missing)` 声明，汇报现有来源与版本后**结束本轮回复等待用户决定**（保留 → 终止；升级 → 原渠道升级；迁移 → 按新渠道安装验证后，再走卸载流程移除旧副本并保留 B/C 类配置数据）。**完成标准**：`which -a`、`mise ls` 与平台查询均无匹配（含 `mise (missing)`），或已收到用户对现有副本的明确处置决定。
+2. **受管安装（L1 → L2，直接执行）**：实测查完平台参考的 L1 各子渠道与 `mise search`；L1 无合适包、版本过旧或需版本锁定时按下方参考走 L2。已在 L1 或 L2 完成安装则跳第 4 步，两层均不适用则进第 3 步。**完成标准**：已在 L1/L2 完成安装，或拿到 L1 各子渠道与 `mise search` 均不适用的实查依据。
+3. **降级确认门禁（L3–L5 与官方脚本）**：拟用官方安装脚本时，先下载审阅其写入路径与 shell 配置改动并一并纳入方案；向用户列出跳过 L1/L2 的实查依据、拟用层级与落盘方案后**立即结束本轮回复等待明确批复**，未获批复前停止流程，收到批复后再执行安装并进第 4 步。**完成标准**：收到用户后续消息的明确批复后才执行安装命令。
+4. **验证与交付**：CLI 核对 `command -v <bin>` 命中新装渠道路径并验证 `--version`，桌面应用按平台参考核实入口就位；汇报最终层级、渠道、版本与降级原因；改动了 `yadm` 受管文件时按 `## yadm 追踪边界` 提醒用户。**完成标准**：入口验证通过且交付信息完整。
+
+### L2–L5 渠道与落盘参考
+
+- **L2 `mise` 统一包揽**：`mise search <name>` 核实名称后执行 `mise use -g <tool>`。后端顺位：官方 registry / `aqua:` → `github:<owner>/<repo>` / `gitlab:` / `forgejo:` / `http:` → `pypi:` / `npm:` / `go:` / `cargo:`。
+- **L3 独立语言工具链（仅 `mise` 无法承接的定制/Git/插件场景）**：
+  - Python：`uv tool install`
+  - JS/TS：优先 `pnpm add -g` 或 `bun add -g`（独立全局目录，避开 `npm i -g` 随 `mise` Node 版本漂移），无两者再 `npm i -g`
+  - Go：`go install <module>@<rev>`
+  - Rust：`cargo install`（有 `cargo-binstall` 时优先）
+- **L4 预编译包**：单文件落 `~/.local/bin`，整包落 `~/.local/opt/<app>` 并软链到 `~/.local/bin`；桌面应用落盘见平台参考。
+- **L5 源码编译（兜底）**：源码克隆并编译于 `~/.local/src/<app>`（保持 `~/github` 只读），产物落 `~/.local/bin` 或 `~/.local/opt/<app>`。
 
 ## 卸载流程
 
-1. **全渠道溯源**：逐项核查全部安装来源，找出所有同名副本（防止多份并存只卸一份）：
-   - 平台包管理器与策展安装器（见平台参考）
+1. **全渠道溯源**：逐一查完 4 类来源并汇总全部副本（无主程序副本时仍进第 2 步排查孤立残留）：
+   - 平台包管理器与策展项（见平台参考「已装与溯源查询」）
    - `mise ls`
-   - 独立工具链：`uv tool list`、`pnpm list -g`、`bun pm ls -g`、`npm list -g --depth=0`、`cargo install --list`、检查 `go env GOBIN` 与 `$(go env GOPATH)/bin`
-   - 手工落盘：`which -a <bin>` + `readlink -f`，核查 `~/.local/bin`、`~/.local/opt`、`~/.local/src`、`/usr/local/bin`、`/Applications`
-2. **盘点残留并按 A/B/C 分级**：结合平台参考的残留路径地图，扫描本体之外的缓存、日志、配置、数据、自启服务与 shell rc 片段；若本机安装了 `yadm`（`command -v yadm`），用 `yadm list -a` 核对受管项并高亮标记。若拟用自带清空能力的平台命令（`omarchy remove` 或 `brew uninstall --zap`），必须先按平台参考核查其内置删除清单并并入展示：
-   - **A 类（低风险 · 可重建）**：程序本体、缓存、日志、临时状态、桌面启动器、自启 unit/plist → 建议一并删除。
-   - **B 类（中风险 · 配置偏好）**：独立配置文件/偏好 plist，以及共享配置文件（shell rc、`~/.config/mise/config.toml`、`hypr` 等）中的对应片段/条目 → 询问删留；受 `yadm` 追踪的标注提醒。
-   - **C 类（高风险 · 不可逆数据）**：应用数据目录、本地数据库、下载的 AI 模型、工作区、密钥/证书、存档 → 默认保留，仅获明确同意才清理。
-3. **确认门禁**：向用户展示拟执行的卸载命令，以及按 A/B/C 分组的具体路径、体积估算与 `yadm` 追踪标记，等待用户明确批复删留范围后再动手。
+   - 独立工具链（仅查本机已装工具链）：`uv tool list`、`pnpm list -g`、`bun pm ls -g`、`npm list -g --depth=0`、`cargo install --list`、`go env GOBIN` 与 `$(go env GOPATH)/bin`
+   - 手工落盘：`which -a <bin>` + `readlink -f`，核查 `~/.local/bin`、`~/.local/opt`、`~/.local/src`、`/usr/local/bin` 及平台应用目录
+   **完成标准**：4 类来源全部查完并汇总出所有副本。
+2. **盘点残留与 A/B/C 分级**：按平台参考的「残留路径地图」扫描缓存、日志、配置、数据、自启服务与共享配置文件片段并估算体积（如 `du -sh`）；拟用平台参考中的「高危清空卸载」命令时，先展开其全部内置删除路径并并入清单；若本机有 `yadm`，按 `## yadm 追踪边界` 核对 `yadm list -a` 并高亮受管项：
+   - **A 类（低风险 · 可重建）**：程序本体、缓存、日志、临时状态、桌面启动器、自启服务定义 → 建议删除。
+   - **B 类（中风险 · 配置偏好）**：独立配置文件，以及共享配置文件（shell rc、`~/.config/mise/config.toml` 等）中的对应片段/条目 → 询问删留。
+   - **C 类（高风险 · 不可逆数据）**：应用数据、本地数据库、下载的 AI 模型、工作区、密钥、存档 → 默认保留。
+   **完成标准**：全部残留均已归入 A/B/C 并附路径与体积估算，高危清空卸载的隐藏路径与 `yadm` 受管项已全部标出。
+3. **确认门禁**：展示拟执行卸载命令与 A/B/C 分组清单后**立即结束本轮回复等待明确批复**；仅清理用户明确批准的项，未获批准项一律保留，取消则终止流程。**完成标准**：收到用户后续消息对删留范围的明确答复后才进第 4 步。
 4. **原路卸载与安全清理**：
-   - 先停运行进程与自启后台服务（见平台参考）。
-   - 按溯源渠道原路卸载主程序：
-     - `mise`：用户批准删本体（A）并移除配置条目（B）时，用 `mise unuse -g <tool>`（若仍有未被 prune 的已装版本再补 `mise uninstall --all <tool>`）；若用户要求保留 `config.toml` 条目只删副本，用 `mise uninstall --all <tool>`。
-     - 语言工具链：`uv tool uninstall`、`pnpm remove -g`、`bun remove -g`、`npm uninstall -g`、`cargo uninstall`；`go install` 产物先用 `go version -m <bin>` 核实归属，再按平台回收站命令移出。
-   - 清理用户批准删除的残留：
-     - **独立文件与目录**（含 `~/.local/opt/<app>`、`~/.local/src/<app>`）：按平台参考的回收站命令移入回收站（仅 `/tmp` 与纯重建缓存除外）。
-     - **共享配置文件中的片段**（shell rc、`hypr` 配置等）：只精准编辑移除对应片段，绝不整文件删除；触及受 `yadm` 追踪的文件时仅按确认修改或跳过，不自动提交 `yadm`。
-5. **复核与汇报（完成标准）**：确认 `which -a <bin>` 无残留可执行入口、原安装渠道列表中已消失、用户批准清理的路径均已移出，最后分「已删除清单」与「按确认保留清单」两段向用户汇报。
+   - 按平台参考先停进程与自启后台服务。
+   - 按溯源渠道卸载主程序：平台包见参考；`mise` 删本体与配置用 `mise unuse -g <tool>`（仍有未清理版本补 `mise uninstall --all <tool>`），仅删副本保留配置用 `mise uninstall --all <tool>`；独立工具链用各自卸载命令，Go 二进制先 `go version -m <bin>` 核实归属后移入回收站。
+   - 清理用户批准的残留：独立文件与目录（含 `~/.local/opt/<app>`、`~/.local/src/<app>`）用平台回收站命令移出（`/tmp` 与纯重建缓存除外）；共享配置文件只做局部编辑，精准移除对应片段。
+   **完成标准**：后台进程/服务已停、主程序卸载退出码为 0、共享配置仅移除对应片段，批准项全部移出且保留项未动。
+5. **复核与汇报**：核查 `which -a <bin>` 无残留入口、桌面应用入口已移除（见平台参考）、原安装渠道列表中已消失、批准清理路径均不存在；分「已删除清单」与「按确认保留清单」两段汇报，改动了 `yadm` 受管文件时按 `## yadm 追踪边界` 提醒用户。**完成标准**：四项复核全通过且双清单齐全。
+
+## `yadm` 追踪边界
+
+本机装有 `yadm`（`command -v yadm`）时，触及配置文件（如 `~/.config/mise/config.toml`、shell rc、应用配置）前先用 `yadm list -a` 核对：卸载清单中高亮标注受管项，仅在用户确认后修改或移出；无论安装或卸载改动了受管文件，完成后提醒用户自行处理 dotfiles 变更，把提交决定留给用户。
