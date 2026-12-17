@@ -1,6 +1,8 @@
 ---
 name: tern-guide
 description: Tern 终端：pane/block 编排、配置、查文档与排错时加载。
+metadata:
+  internal: true
 ---
 
 # Tern
