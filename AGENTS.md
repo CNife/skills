@@ -10,10 +10,11 @@
 
 所有编辑落在 `<category>/<name>/` 仓库源码；`~/.agents/skills/<name>/` 仅是运行时副本。
 
-1. 修改并验证：Python 脚本在技能目录运行 `uv run --script scripts/<file>.py`；`git commit` 时由本地 `pre-commit` 钩子自动执行 ruff 与格式检查。
-2. 改动较大的技能重构或核心机制调整，在 `git push origin main` 前用独立 Subagent 执行 `/check` 审查未推送的提交（`git diff origin/main..HEAD`）；常规小修小补可直接推送。
-3. 推送到 `main` 后，运行 `skill-manager --global source update && skill-manager --global sync` 同步安装副本（GitHub 仓库为唯一源）。
-4. 完成前确认 `name:` 与目录名一致、`description:` 完整；目录结构变动时更新 README.md。
+1. 写或改技能前，先读 `writing-for-agents` 技能（`methodology/writing-for-agents/SKILL.md`）。
+2. 修改并验证：Python 脚本在技能目录运行 `uv run --script scripts/<file>.py`；`git commit` 时由本地 `pre-commit` 钩子自动执行 ruff 与格式检查。
+3. 改动较大的技能重构或核心机制调整，在 `git push origin main` 前用独立 Subagent 执行 `/check` 审查未推送的提交（`git diff origin/main..HEAD`）；常规小修小补可直接推送。
+4. 推送到 `main` 后，运行 `skill-manager --global source update && skill-manager --global sync` 同步安装副本（GitHub 仓库为唯一源）。
+5. 完成前确认 `name:` 与目录名一致、`description:` 完整；目录结构变动时更新 README.md。
 
 ## 存档技能
 
