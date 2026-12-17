@@ -55,7 +55,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | Skill | 描述 |
 |-------|------|
 | [ael](./utility/ael) | AEL 规格任务入口：按任务派发到 ael skill show 的 understand / init / edit / code |
-| [discuss-with-plannotator](./utility/discuss-with-plannotator) | 用 plannotator 起草、批注并逐轮迭代方案直到通过 |
+| [discuss-with-plannotator](./utility/discuss-with-plannotator) | 用 plannotator 逐轮批注并迭代方案直到通过（规划委托给 think 技能） |
 | [handoff](./utility/handoff) | 将当前会话压缩成临时交接文档写入系统临时目录，供新窗口接力继续 |
 | [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename / prune，含按会话记录清理长期未用副本） |
 | [manage-apps](./utility/manage-apps) | 安装、卸载、彻底清理或迁移 Omarchy Linux / macOS 上的 CLI 与桌面应用：系统包管理器与 mise 优先选源，卸载前全渠道溯源并经确认后清理残留 |

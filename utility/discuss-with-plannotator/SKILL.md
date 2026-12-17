@@ -1,6 +1,6 @@
 ---
 name: discuss-with-plannotator
-description: 用 plannotator 起草、批注并逐轮迭代方案直到通过。
+description: 用 plannotator 逐轮批注并迭代方案直到通过（规划委托给 think 技能）。
 disable-model-invocation: true
 ---
 
@@ -8,17 +8,12 @@ disable-model-invocation: true
 
 用 `plannotator annotate` 在浏览器打开方案并等待批注与决策，逐轮修改直到通过。
 
-## 起草
+## 准备方案
 
-把方案写入 `$TMPDIR` 或 `/tmp`。默认采用 **Markdown**（原生渲染 Mermaid、`<details>` 与 `:::question`）；仅用户指定或涉及 UI 布局、交互原型时采用自包含 HTML（CSS 变量配合 `prefers-color-scheme` 适配亮/暗主题）。
+方案怎么定委托给 `think` 技能（需要定方案或做取舍时先走 `/think`），再将文档写入 `$TMPDIR` 或 `/tmp`：
 
-每份方案落位以下五点：
-
-- **开篇定界**：开头 2–3 句交代要解决的问题、目标产出、非目标与依赖前提，文档脱离对话历史也能独立读懂。
-- **单一推荐与脆弱假设**：直接给一个推荐方案及理由，写明最脆弱假设（「假设 X；若不成立，会 Y」）及推翻条件；仅存在实质取舍时附一个备选，必要时附最小可行路径。
-- **篇幅向核心倾斜**：顺着内容自身的因果逻辑展开；通过删减无关支线保持精炼，把篇幅留给核心机制与关键权衡，用平实语言把关键点写实（无 TBD/待定占位）。
-- **结构承载关系**：流程、架构与状态用 Mermaid，对比与映射用表格，核心结论用 `> [!IMPORTANT]`，长代码与补充论证收进 `<details>`（块内避开字面量 `<details>` / `</details>`，否则 Plannotator 会截断或提前闭合）。
-- **分歧上决策卡**：需用户拍板或存在前提冲突的取舍，写成 `:::question`（单选）、`:::question-multi`（多选）或 `:::question-text`（自由文本）块：
+- **默认 Markdown**：原生渲染 Mermaid、`<details>`（块内避开字面量 `<details>` / `</details>` 防截断）与决策卡；仅用户指定或涉及 UI 布局、交互原型时改用自包含 HTML（CSS 变量配合 `prefers-color-scheme` 适配亮/暗主题）。
+- **需用户拍板的取舍**写成 `:::question`（单选）、`:::question-multi`（多选）或 `:::question-text`（自由文本）块：
 
 ```markdown
 :::question
