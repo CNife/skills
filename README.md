@@ -11,7 +11,7 @@ utility/               通用工具（与代理无关）
 ├── local-github/        ~/github 参考库：克隆、同步、本地路径查询与按使用记录清理
 ├── manage-apps/         Omarchy Linux / macOS 应用装卸规范：五级降级选源、溯源卸载与残留确认门禁
 ├── plain-speak/         重讲一遍：把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇
-├── setup-repo/          仓库搭建：新建本地工作区并配好工程技能文档，已有仓库只补配置
+├── setup-repo/          仓库搭建：定义规范仓库状态并在新建或旧仓校准时向该状态收敛
 ├── treehouse/           Git worktree 池管理
 └── yadm/                个人 dotfiles 管理
 
@@ -56,7 +56,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename / prune，含按会话记录清理长期未用副本） |
 | [manage-apps](./utility/manage-apps) | 安装、卸载、彻底清理或迁移 Omarchy Linux / macOS 上的 CLI 与桌面应用：系统包管理器与 mise 优先选源，卸载前全渠道溯源并经确认后清理残留 |
 | [plain-speak](./utility/plain-speak) | 对话中 Agent 冒出自造黑话、或用户表示没看懂时调用——把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇 |
-| [setup-repo](./utility/setup-repo) | 新建本地工作区并配好工程技能文档；已有仓库则只补配置 |
+| [setup-repo](./utility/setup-repo) | 定义适合 agent 开发的规范仓库状态（AGENTS.md、领域文档、CI/lint/pre-commit），并在空仓新建或旧仓校准时向该状态收敛 |
 | [treehouse](./utility/treehouse) | 教 Agent 使用 Treehouse CLI 获取、租用和归还 worktree |
 | [yadm](./utility/yadm) | 按个人约定管理 yadm dotfiles、alternates、transcrypt 与 bootstrap，并直接提交推送 main |
 
