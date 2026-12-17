@@ -1,6 +1,8 @@
 ---
 name: writing-for-agents
 description: 写或改技能、`AGENTS.md` / `CLAUDE.md`、agent 按需参考文档时调用：用指针、两种负载、信息层级、完成标准、引导词与剪枝纪律，让 agent 每次走同一条路。
+metadata:
+  internal: true
 ---
 
 # 写给 agent 的文档

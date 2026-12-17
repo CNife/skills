@@ -29,8 +29,7 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── sharpen/                     把任务改深而不是改大，再据此重写提示词
 ├── skill-design/                写或改技能：判 agent 缺什么，定每类技能的正文重点
 ├── teach/                       把一件事讲明白：调用 how 与 why，揉成一次平实叙述
-├── why/                         从提交与 PR 记录回答设计取舍，引用作者原话
-└── writing-for-agents/          写或改技能、AGENTS.md / CLAUDE.md 与 agent 文档：指针、负载、层级、完成标准与剪枝
+└── why/                         从提交与 PR 记录回答设计取舍，引用作者原话
 
 .archive/            不再维护的历史技能
 ```
@@ -78,7 +77,6 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [skill-design](./methodology/skill-design) | 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么 |
 | [teach](./methodology/teach) | 把一件事讲明白：它是什么、怎么运转、为什么这样建；调用 how 与 why 并揉成一次平实叙述 |
 | [why](./methodology/why) | 从提交与 PR 记录回答设计取舍：为什么这样做，引用作者原话，标出自己的推断 |
-| [writing-for-agents](./methodology/writing-for-agents) | 写或改技能、AGENTS.md / CLAUDE.md 与 agent 按需参考文档：用指针、负载、信息层级、完成标准与剪枝纪律让 agent 每次走同一条路 |
 
 ## 开发
 
