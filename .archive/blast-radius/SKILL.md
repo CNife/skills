@@ -2,6 +2,8 @@
 name: blast-radius
 description: 改动落地前找出 diff 之外会被打破的地方，并把安全所依赖的关键事实用真代码证明
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 影响半径
