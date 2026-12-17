@@ -2,6 +2,8 @@
 name: handoff
 description: 将当前会话压缩成临时交接文档写入系统临时目录，供新窗口接力继续。
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 跨窗口接力
