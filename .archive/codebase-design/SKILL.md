@@ -1,6 +1,8 @@
 ---
 name: codebase-design
 description: 设计或重构模块接口、划分代码接缝、扫描代码库深化机会或评估模块可测性与 AI 可导航性时加载。
+metadata:
+  internal: true
 ---
 
 # 代码库设计

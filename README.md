@@ -17,7 +17,6 @@ utility/               通用工具（与代理无关）
 
 methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── blast-radius/                改动落地前找出 diff 之外的破坏面，并用真代码证明关键安全事实
-├── codebase-design/             设计深模块：接口、接缝与端到端验证
 ├── correct/                     把 agent 反复犯的错变成不可能再犯：架构、类型检查、测试、文档
 ├── create-verification-skill/   为项目生成验证技能：驱动真实应用、留证据、铺功能地图
 ├── delete-comments/             清零第一方源码注释：四类归类、决策迁 ADR、借口开 issue、预算棘轮防回潮
@@ -61,7 +60,6 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | Skill | 描述 |
 |-------|------|
 | [blast-radius](./methodology/blast-radius) | 改动落地前找出 diff 之外会被打破的地方，并把安全所依赖的关键事实用真代码证明 |
-| [codebase-design](./methodology/codebase-design) | 设计或重构模块接口、划分代码接缝、扫描代码库深化机会或评估模块可测性与 AI 可导航性时加载 |
 | [correct](./methodology/correct) | 把 agent 在本仓库反复犯的错变成不可能再犯：先架构，再类型与检查，最后才是文档 |
 | [create-verification-skill](./methodology/create-verification-skill) | 为项目生成验证技能：按用户路径启动并驱动真实应用、留下证据，并铺出可维护的功能地图 |
 | [delete-comments](./methodology/delete-comments) | 清零第一方源码注释：四类归类，决策迁 ADR，借口开 issue，并用注释预算棘轮防止回潮 |
