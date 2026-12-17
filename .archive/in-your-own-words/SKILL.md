@@ -2,6 +2,8 @@
 name: in-your-own-words
 description: 用自己的话复述用户的目标与要解决的问题，动手前先对齐理解
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 用自己的话

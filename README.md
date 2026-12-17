@@ -20,7 +20,6 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── create-verification-skill/   为项目生成验证技能：驱动真实应用、留证据、铺功能地图
 ├── delete-comments/             清零第一方源码注释：四类归类、决策迁 ADR、借口开 issue、预算棘轮防回潮
 ├── domain-modeling/             领域建模：统一术语、懒建 GLOSSARY 与 ADR
-├── in-your-own-words/           用自己的话复述用户的目标与问题，动手前对齐理解
 ├── maintain-verification-skill/ 定期维护验证技能与功能地图：并行读源码、逐个实测、最多一个 PR
 ├── reframe/                     教用户用专家词说清在做什么，借邻近领域，再重写描述
 ├── sharpen/                     把任务改深而不是改大，再据此重写提示词
@@ -62,7 +61,6 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [create-verification-skill](./methodology/create-verification-skill) | 为项目生成验证技能：按用户路径启动并驱动真实应用、留下证据，并铺出可维护的功能地图 |
 | [delete-comments](./methodology/delete-comments) | 清零第一方源码注释：四类归类，决策迁 ADR，借口开 issue，并用注释预算棘轮防止回潮 |
 | [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载 |
-| [in-your-own-words](./methodology/in-your-own-words) | 用自己的话复述用户的目标与要解决的问题，动手前先对齐理解 |
 | [maintain-verification-skill](./methodology/maintain-verification-skill) | 定期维护项目验证技能与功能地图：按功能并行读源码、逐个实测，最多产出一个经过验证的修正 PR |
 | [reframe](./methodology/reframe) | 教用户用领域专家词说清自己在做什么，借邻近领域已解决的同类问题，再用新词重写描述 |
 | [sharpen](./methodology/sharpen) | 把任务改深而不是改大，再据此重写提示词 |
