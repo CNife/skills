@@ -2,6 +2,8 @@
 name: teach
 description: 把一件事讲明白：它是什么、怎么运转、为什么这样建；调用 how 与 why 并揉成一次平实叙述
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 讲解

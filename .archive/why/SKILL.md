@@ -2,6 +2,8 @@
 name: why
 description: 从提交与 PR 记录回答设计取舍：为什么这样做，引用作者原话，标出自己的推断
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 为什么

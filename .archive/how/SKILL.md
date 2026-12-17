@@ -2,6 +2,8 @@
 name: how
 description: 讲清子系统怎么工作：架构、运行流程、上手心智模型，以及放置与分层问题
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 怎么运转

@@ -22,14 +22,11 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── create-verification-skill/   为项目生成验证技能：驱动真实应用、留证据、铺功能地图
 ├── delete-comments/             清零第一方源码注释：四类归类、决策迁 ADR、借口开 issue、预算棘轮防回潮
 ├── domain-modeling/             领域建模：统一术语、懒建 GLOSSARY 与 ADR
-├── how/                         讲清子系统怎么工作：架构、运行流程、上手心智模型
 ├── in-your-own-words/           用自己的话复述用户的目标与问题，动手前对齐理解
 ├── maintain-verification-skill/ 定期维护验证技能与功能地图：并行读源码、逐个实测、最多一个 PR
 ├── reframe/                     教用户用专家词说清在做什么，借邻近领域，再重写描述
 ├── sharpen/                     把任务改深而不是改大，再据此重写提示词
-├── skill-design/                写或改技能：判 agent 缺什么，定每类技能的正文重点
-├── teach/                       把一件事讲明白：调用 how 与 why，揉成一次平实叙述
-└── why/                         从提交与 PR 记录回答设计取舍，引用作者原话
+└── skill-design/                写或改技能：判 agent 缺什么，定每类技能的正文重点
 
 .archive/            不再维护的历史技能
 ```
@@ -69,14 +66,11 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [create-verification-skill](./methodology/create-verification-skill) | 为项目生成验证技能：按用户路径启动并驱动真实应用、留下证据，并铺出可维护的功能地图 |
 | [delete-comments](./methodology/delete-comments) | 清零第一方源码注释：四类归类，决策迁 ADR，借口开 issue，并用注释预算棘轮防止回潮 |
 | [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md、或判断是否沉淀 docs/adr/ 架构决策时加载 |
-| [how](./methodology/how) | 讲清子系统怎么工作：架构、运行流程、上手心智模型，以及放置与分层问题 |
 | [in-your-own-words](./methodology/in-your-own-words) | 用自己的话复述用户的目标与要解决的问题，动手前先对齐理解 |
 | [maintain-verification-skill](./methodology/maintain-verification-skill) | 定期维护项目验证技能与功能地图：按功能并行读源码、逐个实测，最多产出一个经过验证的修正 PR |
 | [reframe](./methodology/reframe) | 教用户用领域专家词说清自己在做什么，借邻近领域已解决的同类问题，再用新词重写描述 |
 | [sharpen](./methodology/sharpen) | 把任务改深而不是改大，再据此重写提示词 |
 | [skill-design](./methodology/skill-design) | 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么 |
-| [teach](./methodology/teach) | 把一件事讲明白：它是什么、怎么运转、为什么这样建；调用 how 与 why 并揉成一次平实叙述 |
-| [why](./methodology/why) | 从提交与 PR 记录回答设计取舍：为什么这样做，引用作者原话，标出自己的推断 |
 
 ## 开发
 
