@@ -2,6 +2,8 @@
 name: models-dev-query
 description: 查询 models.dev 开源 AI 模型数据库（GitHub 源码仓库 anomalyco/models.dev）中的模型规格（定价、上下文、能力、模态）与提供商 API 配置。
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # Models.dev Query
