@@ -37,7 +37,7 @@ disable-model-invocation: true
 
 ## 按需参考
 
-- 业务术语遵循 `GLOSSARY.md`（`domain-modeling`）。
+- 业务术语遵循 `GLOSSARY[-MAP].md`（`domain-modeling`）。
 - 架构决策与组件边界以 `.ael/` 为准。
 ```
 
