@@ -6,9 +6,9 @@
 
 - 根目录的 `GLOSSARY.md`。
 - 若根目录存在 `GLOSSARY-MAP.md`，改读它：它指向每个上下文的 `GLOSSARY.md`，按主题读取相关的那几份。
-- `docs/adr/` 中与即将改动的区域相关的 ADR；多上下文仓库还要看 `src/<上下文>/docs/adr/` 里的上下文级决定。
+- 若仓库接入 AEL（存在 `.ael/`），组件边界、不变量与架构决策以 `.ael/` 为准：用 `ael map`、`ael contract <file>`、`ael inspect <id>`、`ael history <id>` 查阅；不再读取或创建 `docs/adr/`。
 
-这些文件缺失时静默跳过：不报告缺失，也不提前建空文件。`domain-modeling` 技能会在术语或决定真正定下来时按需创建它们。
+这些文件缺失时静默跳过：不报告缺失，也不提前建空文件。`domain-modeling` 会在术语真正定下来时按需创建词表；`.ael/` 由 `ael` 技能维护。
 
 ## 文件结构
 
@@ -17,9 +17,6 @@
 ```text
 /
 ├── GLOSSARY.md
-├── docs/adr/
-│   ├── 0001-event-sourced-orders.md
-│   └── 0002-postgres-for-write-model.md
 └── src/
 ```
 
@@ -28,14 +25,11 @@
 ```text
 /
 ├── GLOSSARY-MAP.md
-├── docs/adr/                          ← 系统级决定
 └── src/
     ├── ordering/
-    │   ├── GLOSSARY.md
-    │   └── docs/adr/                  ← 上下文级决定
+    │   └── GLOSSARY.md
     └── billing/
-        ├── GLOSSARY.md
-        └── docs/adr/
+        └── GLOSSARY.md
 ```
 
 ## 沿用词表
@@ -44,8 +38,8 @@
 
 需要的概念不在词表里，是一个信号：要么在造项目不用的词（重新考虑），要么确实有缺口（记下来，交给 `domain-modeling`）。
 
-## 显式声明 ADR 冲突
+## 显式声明决策冲突
 
-输出与已有 ADR 相矛盾时，明确指出来，而不是悄悄覆盖：
+输出与 `.ael/` 中已有 `Decision` 相矛盾时，明确指出来，而不是悄悄覆盖：
 
-> 与 ADR-0007（事件溯源订单）冲突，但值得重新打开，因为……
+> 与 `Decision` `append_only_ledger` 冲突，但值得重新打开，因为……
