@@ -30,8 +30,10 @@ Recommended: 选项 A
 
 ## 打开
 
-1. 执行 `plannotator annotate <文件路径> --gate --json`（必须带 `--gate` 才显示 Approve 按钮）。
-2. 本机有可用 Tailscale 网络时，设 `PLANNOTATOR_REMOTE=1 PLANNOTATOR_PORT=<空闲端口> PLANNOTATOR_URL_HOST=auto` 启动，**只发 Tailscale 直连地址**（忽略终端同印的 `share.plannotator.ai`，它无回传通道；不用 `--tailscale`，它依赖 `tailscale serve` 权限与 WhoIs owner 校验，在 tagged 设备上易 403）。
+1. 执行 `plannotator annotate <文件路径> --gate --json`（必须带 `--gate` 才显示 Approve 按钮），并按运行环境附加环境变量：
+   - **位于 Tern 中**（`[ -n "${TERN_PANE:-}" ] && command -v tern >/dev/null`）：设 `PLANNOTATOR_PRESENTER=<技能目录>/scripts/tern-presenter.py`（见 [tern-presenter.py](scripts/tern-presenter.py)），直接在当前标签页新建并最大化浏览器窗格展示且跳过系统浏览器，批注或通过后自动关闭窗格并回到原终端（呈现器异常时自动回退系统浏览器）。
+   - **非 Tern 环境**：不设 `PLANNOTATOR_PRESENTER`，沿用 `plannotator` 默认行为打开系统浏览器。
+   - **本机有可用 Tailscale 网络时**（远程 Tern 下亦必需）：附加 `PLANNOTATOR_REMOTE=1 PLANNOTATOR_PORT=<空闲端口> PLANNOTATOR_URL_HOST=auto`，**只发 Tailscale 直连地址**（忽略终端同印的 `share.plannotator.ai`，它无回传通道；不用 `--tailscale`，它依赖 `tailscale serve` 权限与 WhoIs owner 校验，在 tagged 设备上易 403）。
 
 ## 迭代
 
