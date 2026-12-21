@@ -29,3 +29,10 @@ repos:
       - id: ruff-check
         args: ["--fix"]
       - id: ruff-format
+  - repo: local
+    hooks:
+      - id: check-repo
+        name: check repository invariants
+        entry: python scripts/check_repo.py
+        language: python
+        pass_filenames: false
