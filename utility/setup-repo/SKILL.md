@@ -16,9 +16,10 @@ disable-model-invocation: true
    - **JS / TS**：Bun 作为运行时、包管理与测试（`bun test`）、TypeScript；新仓库默认 `oxlint` + `oxfmt`，已有仓库沿用既有配置（Prettier + ESLint / Biome 等）。
    - **任务入口**：用 `just` 取代 `make`。
    - 全局 `AGENTS.md` 已规定的通用约定（提交信息、删除文件等）不重复写入。
-3. **工程门禁及生效验证**：按偏好技术栈与仓库现状配置 lint / 格式化 / 测试 / pre-commit / CI；空仓且技术栈未定时暂不硬塞。
-   - 门禁收敛到**单一 `check` 入口**（如 `bun run check`、`just check`、`uv run ...`），pre-commit 与 CI 共用；
-   - **验证生效**：本地实际运行 `check` 与 pre-commit 钩子并确认退出码；CI 需在远端触发并确认运行结果；
+3. **分级工程门禁及生效验证**：按偏好技术栈与仓库现状配置静态检查、测试、pre-commit 与 CI；空仓且技术栈未定时暂不硬塞。底层原子命令保持单一真源（如 `justfile` / `package.json`），上层收敛为**`check-fast` / `check-full` 一对入口**并按两层分离：
+   - **提交门禁（`pre-commit` → `check-fast`，秒级）**：仅运行确定性、低延迟的静态检查（format / lint / 轻量语法检查），优先仅扫暂存区变更文件（小仓且耗时 < 2 秒时允许全仓扫描）；不把集成测试、E2E 测试或语义审阅放入 `pre-commit`，保证 Agent 高频提交的快速反馈闭环；默认不配 `pre-push` 钩子。
+   - **全量门禁（CI / 合入 → `check-full`）**：运行全仓静态检查、类型检查与完整测试套件（含集成/E2E）；PR 模式由远端 CI 配合分支保护规则承担权威合入底线，Push-to-Main 与纯本地仓库在推送或收尾前显式运行 `check-full` 兜底；语义审阅归入 PR 或推送前阶段，默认使用 `/check` 技能。
+   - **验证生效**：本地实际运行 `check-fast`、`check-full` 与 `pre-commit` 钩子并确认退出码；CI 需在远端触发并确认运行结果；
    - 钩子激活方式可复现（如 `.githooks/pre-commit` + `core.hooksPath` 写入安装步骤或 `AGENTS.md`），新克隆能恢复。
 4. **交付与版本规范**：按仓库已有约定探测并沿用，缺失时询问并写入 `AGENTS.md`。
    - **交付方式**：PR（功能分支 + PR）/ MR（GitLab）/ Push-to-Main（直接提交推送默认分支，优先于全局默认规则）/ local（仅本地提交不推）。
@@ -32,7 +33,7 @@ disable-model-invocation: true
 
 ## 工作区
 
-- <构建、测试、lint 与 pre-commit 约定>
+- <构建、`check-fast` / `check-full` 与 pre-commit 约定>
 - <交付方式与版本/发版约定>
 
 ## 按需参考
