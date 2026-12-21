@@ -20,6 +20,7 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── create-verification-skill/   为项目生成验证技能：驱动真实应用、留证据、铺功能地图
 ├── delete-comments/             清零第一方源码注释：四类归类、决策迁 AEL、借口开 issue、预算棘轮防回潮
 ├── domain-modeling/             领域建模：统一术语、懒建 GLOSSARY[-MAP]
+├── feature-guide/               面向用户的特性指南：三步上手、配方组装器、JTBD 案例、正反例最佳实践与选型边界
 ├── maintain-verification-skill/ 定期维护验证技能与功能地图：并行读源码、逐个实测、最多一个 PR
 ├── prune-docs/                  清理面向 Agent 的仓库文档：规则先变成 lint/测试，再盲评消融剪枝
 ├── reframe/                     教用户用专家词说清在做什么，借邻近领域，再重写描述
@@ -62,6 +63,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [create-verification-skill](./methodology/create-verification-skill) | 为项目生成验证技能：按用户路径启动并驱动真实应用、留下证据，并铺出可维护的功能地图 |
 | [delete-comments](./methodology/delete-comments) | 清零第一方源码注释：四类归类，决策迁 AEL，借口开 issue，并用注释预算棘轮防止回潮 |
 | [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md 时加载 |
+| [feature-guide](./methodology/feature-guide) | 为产品或代码库特性生成面向用户的交互式指南：三步上手、可复制配方组装器、JTBD 实战案例、正反例最佳实践与选型边界 |
 | [maintain-verification-skill](./methodology/maintain-verification-skill) | 定期维护项目验证技能与功能地图：按功能并行读源码、逐个实测，最多产出一个经过验证的修正 PR |
 | [prune-docs](./methodology/prune-docs) | 清理面向 Agent 的仓库工程文档：可执行规则先转成 lint、类型与测试，再用盲法消融评估剪枝并加固 API |
 | [reframe](./methodology/reframe) | 教用户用领域专家词说清自己在做什么，借邻近领域已解决的同类问题，再用新词重写描述 |
