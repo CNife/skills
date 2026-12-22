@@ -22,7 +22,7 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── domain-modeling/             领域建模：统一术语、懒建 GLOSSARY[-MAP]
 ├── feature-guide/               面向用户的特性指南：三步上手、配方组装器、JTBD 案例、正反例最佳实践与选型边界
 ├── maintain-verification-skill/ 定期维护验证技能与功能地图：并行读源码、逐个实测、最多一个 PR
-├── prune-docs/                  清理面向 Agent 的仓库文档：规则先变成 lint/测试，再盲评消融剪枝
+├── prune-docs/                  将面向 Agent 的仓库文档下沉为机械守卫，清除确定性冗余，并按加载成本实证剪枝
 ├── reframe/                     教用户用专家词说清在做什么，借邻近领域，再重写描述
 ├── sharpen/                     把任务改深而不是改大，再据此重写提示词
 └── skill-design/                写或改技能：判 agent 缺什么，定每类技能的正文重点
@@ -65,7 +65,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [domain-modeling](./methodology/domain-modeling) | 厘清或统一项目业务术语、新建或更新 GLOSSARY.md / GLOSSARY-MAP.md 时加载 |
 | [feature-guide](./methodology/feature-guide) | 为产品或代码库特性生成面向用户的交互式指南：三步上手、可复制配方组装器、JTBD 实战案例、正反例最佳实践与选型边界 |
 | [maintain-verification-skill](./methodology/maintain-verification-skill) | 定期维护项目验证技能与功能地图：按功能并行读源码、逐个实测，最多产出一个经过验证的修正 PR |
-| [prune-docs](./methodology/prune-docs) | 清理面向 Agent 的仓库工程文档：可执行规则先转成 lint、类型与测试，再用盲法消融评估剪枝并加固 API |
+| [prune-docs](./methodology/prune-docs) | 将面向 Agent 的仓库工程文档下沉为机械守卫，清除确定性冗余，并按实际加载成本对剩余常驻文本执行实证剪枝 |
 | [reframe](./methodology/reframe) | 教用户用领域专家词说清自己在做什么，借邻近领域已解决的同类问题，再用新词重写描述 |
 | [sharpen](./methodology/sharpen) | 把任务改深而不是改大，再据此重写提示词 |
 | [skill-design](./methodology/skill-design) | 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么 |
