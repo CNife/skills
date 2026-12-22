@@ -24,8 +24,7 @@ methodology/         方法论（组合并强化 agent 工作方式的技能）
 ├── maintain-verification-skill/ 定期维护验证技能与功能地图：并行读源码、逐个实测、最多一个 PR
 ├── prune-docs/                  将面向 Agent 的仓库文档下沉为机械守卫，清除确定性冗余，并按加载成本实证剪枝
 ├── reframe/                     教用户用专家词说清在做什么，借邻近领域，再重写描述
-├── sharpen/                     把任务改深而不是改大，再据此重写提示词
-└── skill-design/                写或改技能：判 agent 缺什么，定每类技能的正文重点
+└── sharpen/                     把任务改深而不是改大，再据此重写提示词
 
 .archive/            不再维护的历史技能
 ```
@@ -68,7 +67,6 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [prune-docs](./methodology/prune-docs) | 将面向 Agent 的仓库工程文档下沉为机械守卫，清除确定性冗余，并按实际加载成本对剩余常驻文本执行实证剪枝 |
 | [reframe](./methodology/reframe) | 教用户用领域专家词说清自己在做什么，借邻近领域已解决的同类问题，再用新词重写描述 |
 | [sharpen](./methodology/sharpen) | 把任务改深而不是改大，再据此重写提示词 |
-| [skill-design](./methodology/skill-design) | 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么 |
 
 ## 开发
 

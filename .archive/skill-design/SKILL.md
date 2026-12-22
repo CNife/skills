@@ -2,6 +2,8 @@
 name: skill-design
 description: 写或改技能时调用：判断 agent 缺什么、每类技能正文该有什么。
 disable-model-invocation: true
+metadata:
+  internal: true
 ---
 
 # 技能设计
