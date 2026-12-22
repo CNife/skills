@@ -10,6 +10,7 @@ utility/               通用工具（与代理无关）
 ├── discuss-with-plannotator/ 用 plannotator 逐轮审阅并迭代方案，直到用户批准
 ├── local-github/        ~/github 参考库：克隆、同步、本地路径查询与按使用记录清理
 ├── manage-apps/         Omarchy Linux / macOS 应用装卸规范：五级降级选源、溯源卸载与残留确认门禁
+├── manage-skills/       技能创建与修改分流：全局 CNife/skills 仓、项目 .agents/skills/ 与第三方技能拦截
 ├── plain-speak/         重讲一遍：把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇
 ├── setup-repo/          仓库搭建：定义规范仓库状态（骨架、门禁、交付、AGENTS.md、领域资产）并向该状态收敛
 ├── treehouse/           Git worktree 池管理
@@ -49,6 +50,7 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [discuss-with-plannotator](./utility/discuss-with-plannotator) | 用 plannotator 逐轮批注并迭代方案直到通过（规划委托给 think 技能） |
 | [local-github](./utility/local-github) | 查 GitHub 代码时先克隆到 ~/github 参考库再本地读，不用 curl 抓远端文件；并管理该参考库（clone / sync / ensure / path / list / rename / prune，含按会话记录清理长期未用副本） |
 | [manage-apps](./utility/manage-apps) | 安装、卸载、彻底清理或迁移 Omarchy Linux / macOS 上的 CLI 与桌面应用：系统包管理器与 mise 优先选源，卸载前全渠道溯源并经确认后清理残留 |
+| [manage-skills](./utility/manage-skills) | 创建或修改 Agent 技能时调用：禁止直接编辑 ~/.agents/skills/，按归属分流到 CNife/skills 全局仓（经 skill-manager 同步）、项目 .agents/skills/ 或拦截第三方技能并报告 |
 | [plain-speak](./utility/plain-speak) | 对话中 Agent 冒出自造黑话、或用户表示没看懂时调用——把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇 |
 | [setup-repo](./utility/setup-repo) | 定义适合 agent 开发的规范仓库状态（骨架、门禁、交付、AGENTS.md、领域资产），并在空仓新建或旧仓校准时向该状态收敛 |
 | [treehouse](./utility/treehouse) | 教 Agent 使用 Treehouse CLI 获取、租用和归还 worktree |
