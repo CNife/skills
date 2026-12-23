@@ -13,7 +13,6 @@ utility/               通用工具（与代理无关）
 ├── manage-skills/       技能创建与修改分流：全局 CNife/skills 仓、项目 .agents/skills/ 与第三方技能拦截
 ├── plain-speak/         重讲一遍：把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇
 ├── setup-repo/          仓库搭建：定义规范仓库状态（骨架、门禁、交付、AGENTS.md、领域资产）并向该状态收敛
-├── treehouse/           Git worktree 池管理
 └── yadm/                个人 dotfiles 管理
 
 methodology/         方法论（组合并强化 agent 工作方式的技能）
@@ -53,7 +52,6 @@ skill-manager --global sync                          # 同步到 ~/.agents/skill
 | [manage-skills](./utility/manage-skills) | 创建或修改 Agent 技能时调用：禁止直接编辑 ~/.agents/skills/，按归属分流到 CNife/skills 全局仓（经 skill-manager 同步）、项目 .agents/skills/ 或拦截第三方技能并报告 |
 | [plain-speak](./utility/plain-speak) | 对话中 Agent 冒出自造黑话、或用户表示没看懂时调用——把整件事重新讲清楚，并把自造黑话换成项目术语、行业标准术语或日常词汇 |
 | [setup-repo](./utility/setup-repo) | 定义适合 agent 开发的规范仓库状态（骨架、门禁、交付、AGENTS.md、领域资产），并在空仓新建或旧仓校准时向该状态收敛 |
-| [treehouse](./utility/treehouse) | 教 Agent 使用 Treehouse CLI 获取、租用和归还 worktree |
 | [yadm](./utility/yadm) | 按个人约定管理 yadm dotfiles、alternates、transcrypt 与 bootstrap，并直接提交推送 main |
 
 ### methodology/

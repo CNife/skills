@@ -1,6 +1,8 @@
 ---
 name: treehouse
 description: Use when a task needs a Git worktree or mentions Treehouse; follow Treehouse's pooled acquisition, lease, status, and return workflow.
+metadata:
+  internal: true
 ---
 
 # Treehouse
