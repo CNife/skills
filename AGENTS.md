@@ -21,4 +21,4 @@
 ## 按需参考
 
 - 创建、读取或管理 GitHub issue 时，读 `docs/agents/issue-tracker.md`。
-- 使用 `domain-modeling`、`GLOSSARY.md` 或 AEL（`.ael/`）时，读 `docs/agents/domain.md`。
+- 业务术语按需由 `domain-modeling` 懒建根目录 `GLOSSARY.md`；组件边界与架构决策按需接入 `.ael/`。
