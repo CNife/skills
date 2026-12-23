@@ -19,7 +19,7 @@ description: 创建或修改 Agent 技能时调用：禁止直接编辑 ~/.agent
 
 ## 路径 1：全局技能（`CNife/skills`）
 
-1. **定位仓库**：依次检查 `~/code/skills` 与 `~/Personal/skills`；均不存在时停止，提示先克隆 `https://github.com/CNife/skills.git`。
+1. **定位仓库**：依次检查 `~/workspace/skills` 与 `~/Personal/skills`；均不存在时停止，提示先克隆 `https://github.com/CNife/skills.git`。
 2. **核实现场**：确认当前分支为 `main`（否则停下报告，不自动切分支），读取仓库 `AGENTS.md` 并保留已有无关改动。
 3. **编辑与校验**：
    - 新建：按仓库规定的目录结构与规范创建技能文件，并同步更新仓库文档（如 `README.md`）。
