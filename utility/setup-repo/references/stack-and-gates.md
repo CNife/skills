@@ -21,6 +21,7 @@
   2. **非确定性外部巡检**（漏洞数据库扫描如 `govulncheck` / 依赖 CVE / 外网探测）→ 独立 job + 定时巡检，不串联在测试前，默认不设为 PR 必过阻断。
   3. **昂贵跨平台与发版打包验证**（高排队 runner 如 macOS、全平台交叉编译、容器镜像构建与 smoke）→ 放发版 tag、定时巡检、手动触发或按打包配置路径触发，默认不阻塞普通 PR。
 - **验证生效**：本地实际运行 `check-fast`、`check-full` 与 `pre-commit` 钩子并确认退出码；CI 需在远端触发并确认运行结果；钩子激活方式必须可复现（如 `.githooks/pre-commit` + `core.hooksPath` 写入安装步骤或 `AGENTS.md`），新克隆可直接恢复。
+- **自定义结构与架构边界守卫（按需）**：有明确模块分层或逃生门防护需求的仓库，按 `ast-grep-lint` 接入 `ast-grep` 规则库与 YAML 元规则；`check-fast` 跑 `ast-grep scan`，`check-full` 与 CI 确定性门禁同时跑 `ast-grep scan` 与 `ast-grep test`。
 
 ## 交付与版本规范
 
