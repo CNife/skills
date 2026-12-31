@@ -12,7 +12,7 @@
 
 1. 写或改技能前，先读 `writing-for-agents` 技能。
 2. 改动较大的技能重构或核心机制调整，在 `git push origin main` 前用独立 Subagent 执行 `/check` 审查未推送的提交（`git diff origin/main..HEAD`）；常规小修小补可直接推送。
-3. 推送到 `main` 后，运行 `skill-manager --global source update && skill-manager --global sync` 同步安装副本（GitHub 仓库为唯一源）。
+3. 推送到 `main` 后，运行 `skill-manager source update && skill-manager --global sync` 同步安装副本（GitHub 仓库为唯一源）。
 
 ## 存档技能
 
