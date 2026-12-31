@@ -2,14 +2,14 @@
 
 ## 提权规范
 
-直接调用 `omarchy pkg add`、`omarchy pkg aur add`、`omarchy pkg drop`（内部已处理提权）。需独立提权时：交互终端用 `sudo`；无交互后台用 `pkexec`，先执行 `omarchy-shell -q omarchy.polkit expect "${cmd[*]}" "<reason>"` 声明原因。
+`omarchy pkg add`、`omarchy pkg aur add`、`omarchy pkg drop` 在交互终端（PTY）执行：内部 sudo 需要现场输入密码，非交互调用会卡在 sudo/polkit 等待。需独立提权时：交互终端用 `sudo`；无交互后台用 `pkexec`，先执行 `omarchy-shell -q omarchy.polkit expect "${cmd[*]}" "<reason>"` 声明原因。
 
 ## 已装与溯源查询
 
 - 策展安装/移除列表：`omarchy install --help`、`omarchy remove --help`
 - 二进制归属包：对 `which -a <bin>` 返回的全部候选路径（尤其 `/usr/bin/*`，防 `mise` shim 遮蔽）逐一执行 `pacman -Qo <path>`
-- 已装包检索：`pacman -Qs <keyword>`；AUR / 外部包清单：`pacman -Qm`
-- Web App / TUI 与桌面入口：检查 `~/.local/share/applications/` 中对应 `.desktop` 文件（安装验证可同时用 `omarchy pkg present <pkg>` 确认包状态）
+- 已装包检索：`pacman -Qs <keyword>`、`pacman -Q <pkg>`；AUR / 外部包清单：`pacman -Qm`
+- Web App / TUI 与桌面入口：检查 `~/.local/share/applications/` 中对应 `.desktop` 文件
 
 ## L1 安装渠道顺序
 
@@ -45,6 +45,6 @@
 
 | 级别 | Omarchy 典型路径 |
 |---|---|
-| **A** | `~/.cache/<app>`、`~/.local/state/<app>`、`~/.local/share/applications/<app>*.desktop`、`~/.config/systemd/user/<app>*.service`、`~/.config/autostart/<app>*.desktop` |
-| **B** | `~/.config/<app>`、`~/.bashrc` / `~/.zshrc` / `~/.config/uwsm/env.d/` / `~/.config/hypr/` 中的该应用片段 |
+| **A** | `~/.cache/<app>`、`~/.cache/yay/<pkg>`、`~/.local/state/<app>`、`~/.local/share/applications/<app>*.desktop`、`~/.config/systemd/user/<app>*.service`、`~/.config/autostart/<app>*.desktop` |
+| **B** | `~/.config/<app>`、`~/.bashrc` / `~/.zshrc` / `~/.config/uwsm/env.d/` / `~/.config/hypr/` / `~/.config/mimeapps.list` 中的该应用片段 |
 | **C** | `~/.local/share/<app>`、按应用核查的模型目录（如 `~/.ollama`、`~/.cache/huggingface`） |
